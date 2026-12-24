@@ -57,7 +57,7 @@ export const projects = [
     what: 'Every building and robot here is modelled by a Python script in Blender, then drawn in the browser with Three.js. The rover has its own physics for grip, drifting, jumps and the loop, objects can be knocked over, and a webcam can replace the keyboard.',
     facts: [['120', 'physics steps every second'], ['1.6 MB', 'for every 3D model in the city'], ['3', 'linked circuit boards']],
     stack: ['Three.js', 'JavaScript', 'Blender', 'Python', 'MediaPipe', 'Cloudflare Workers', 'D1'],
-    kind: 'Personal project', role: 'My resume, rebuilt as a 3D world', repo: 'https://github.com/TRGCODES/portfolio-city' },
+    kind: 'Personal project', role: 'Personal project', repo: 'https://github.com/TRGCODES/portfolio-city' },
 ];
 export const workshop = [
   ['Robot kinematics simulator', 'Forward and inverse kinematics for a two-wheel robot and a two-joint arm, in Python and Pygame. Team of five.'],
