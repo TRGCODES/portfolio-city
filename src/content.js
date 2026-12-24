@@ -45,13 +45,12 @@ export const projects = [
   { id: 'city', ref: 'U6', name: 'Portfolio City', tag: 'The 3D city you are driving through',
     short: 'This website: a driveable robotics city with its own physics, live circuits and hand control.',
     what: 'Every building and robot here is modelled by a Python script in Blender, then drawn in the browser with Three.js. The rover has its own physics for grip, drifting, jumps and the loop, objects can be knocked over, and a webcam can replace the keyboard.',
-    facts: [['120', 'physics steps every second'], ['1.4 MB', 'for every 3D model in the city'], ['3', 'linked circuit boards']],
+    facts: [['120', 'physics steps every second'], ['1.6 MB', 'for every 3D model in the city'], ['3', 'linked circuit boards']],
     stack: ['Three.js', 'JavaScript', 'Blender', 'Python', 'MediaPipe', 'Cloudflare Workers', 'D1'],
     role: 'Personal project', repo: 'https://github.com/TRGCODES/portfolio-city' },
 ];
 export const workshop = [
   ['Robot kinematics simulator', 'Forward and inverse kinematics for a two-wheel robot and a two-joint arm, in Python and Pygame. Team of five.'],
-  ['Industria', 'A factory game in React with conveyors, machines and a power system.'],
   ['Micro Swarm Robot', 'A 58 × 52 mm two-layer circuit board design for a small ESP32-C3 robot.'],
   ['Image compression with SVD', 'Shrinks colour photos using singular value decomposition, in Python.'],
   ['Billing application', 'Invoices, stock and GST for small shops, running fully in the browser.', 'https://github.com/TRGCODES/WEB-Based-Billing-Application'],
@@ -85,9 +84,16 @@ export const places = [
   { id: 'certs', ref: 'J1', name: 'Certificate hall', x: 27, z: -58, pad: [27, -48], w: 19, d: 9 },
   { id: 'contact', ref: 'ANT1', name: 'Contact station', x: 20, z: 47, pad: [9, 47], w: 11, d: 11 },
   { id: 'plaza', ref: 'SW1', name: 'Visitor plaza', x: -21, z: 47, pad: [-9, 47], w: 0, d: 0 },
+  { id: 'nvidia', ref: 'G1', name: 'NVIDIA', x: 60.4, z: 20, pad: [48, 20], w: 11, d: 14, side: -1, goal: 1 },
+  { id: 'anthropic', ref: 'G2', name: 'Anthropic', x: -60.4, z: 20, pad: [-48, 20], w: 11, d: 14, side: 1, goal: 1 },
   { id: 'power', ref: 'PS1', name: 'Power and industry', x: 110, z: 6, pad: [110, 18], w: 15, d: 15, far: 1 },
   { id: 'play', ref: 'S1', name: 'Playground and stunts', x: -105, z: 27, pad: [-106, 14], w: 50, d: 11, far: 1 },
 ].map(p => { const q = projects.find(r => r.id === p.id); return { ...p, ref: p.ref || q.ref, name: p.name || q.name, tag: q?.tag }; });
+// Companies he hopes to work for. Plain names only: no logos and no claim of any link with them
+export const goals = {
+  nvidia: { sub: 'A company I want to work for', what: 'NVIDIA builds the chips and tools that much of modern AI and robotics runs on, from training models to running them on small boards inside robots.', fit: ['arrow', 'gestro'], why: 'The work that points this way: robots that see and decide for themselves.' },
+  anthropic: { sub: 'A company I want to work for', what: 'Anthropic is an AI safety and research company. It makes the Claude models.', fit: ['net', 'orbit'], why: 'The work that points this way: models that have to be right when it matters, with honest test scores.' },
+};
 // Flying billboards: kicker, headline, line below. Only facts from the lists above
 export const billboards = [
   { x: -9.6, z: 22, k: 'Leadership', t: 'President, IUCEE Student Chapter', d: 'RV University, 2026\u201327' },

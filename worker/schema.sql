@@ -8,3 +8,4 @@ CREATE TABLE IF NOT EXISTS hits(id TEXT NOT NULL, hour INTEGER NOT NULL, n INTEG
 CREATE INDEX IF NOT EXISTS scores_ms ON scores(ms);
 INSERT OR IGNORE INTO links VALUES('linkedin','LinkedIn','https://www.linkedin.com/in/rishabh-gotawat-294b60330/',1),('github','GitHub','https://github.com/TRGCODES',2),('kaggle','Kaggle','https://www.kaggle.com/rishabhgotawat',3),('leetcode','LeetCode','https://leetcode.com/u/WFDDSZv9uA/',4),('instagram','Instagram','https://www.instagram.com/rishabhgotawat/',5);
 CREATE TABLE IF NOT EXISTS feedback(id INTEGER PRIMARY KEY, name TEXT, text TEXT NOT NULL, at INTEGER NOT NULL);
+-- INSERT INTO settings VALUES('mailkey','your Web3Forms access key'); -- emails a copy of each message

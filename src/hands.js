@@ -16,11 +16,13 @@ export function signs() {
   };
 }
 export const steerOf = a => { const d = Math.abs(a) * 57.3, k = d < 7 ? 0 : Math.min(1, (d - 7) / 30); return Math.sign(a) * (k * .65 + k * k * .35); }; // 7 degrees of slack, full lock at 37
+// Fetched as soon as the city is open, so a later update of the site can't pull these files away
+let lib; export const warm = () => lib ||= import('@mediapipe/tasks-vision').catch(e => { lib = null; throw e; });
 export async function startHands(video, view, onPose) {
   if (!navigator.mediaDevices?.getUserMedia) throw Object.assign(new Error(), { name: 'NoCamera' });
   const stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 }, facingMode: 'user' }, audio: false }); let on = true, lm, timer; const stop = () => { on = false; clearTimeout(timer); stream.getTracks().forEach(t => t.stop()); video.srcObject = null; lm?.close(); };
   try {
-    video.srcObject = stream; await video.play(); const { FilesetResolver, HandLandmarker } = await import('@mediapipe/tasks-vision'); const fs = await FilesetResolver.forVisionTasks(CDN), opt = d => ({ baseOptions: { modelAssetPath: MODEL, delegate: d }, runningMode: 'VIDEO', numHands: 1, minHandDetectionConfidence: .5, minHandPresenceConfidence: .4, minTrackingConfidence: .4 }); try { lm = await HandLandmarker.createFromOptions(fs, opt('GPU')); } catch { lm = await HandLandmarker.createFromOptions(fs, opt('CPU')); }
+    video.srcObject = stream; await video.play(); const { FilesetResolver, HandLandmarker } = await warm(); const fs = await FilesetResolver.forVisionTasks(CDN), opt = d => ({ baseOptions: { modelAssetPath: MODEL, delegate: d }, runningMode: 'VIDEO', numHands: 1, minHandDetectionConfidence: .5, minHandPresenceConfidence: .4, minTrackingConfidence: .4 }); try { lm = await HandLandmarker.createFromOptions(fs, opt('GPU')); } catch { lm = await HandLandmarker.createFromOptions(fs, opt('CPU')); }
   } catch (e) { stop(); throw e; }
   const g = view.getContext('2d'), W = view.width, H = view.height, read = signs(); let last = -1, prev = 0;
   const loop = () => { if (!on) return; const t = performance.now(); if (video.currentTime !== last && video.readyState > 1) { last = video.currentTime; const dt = Math.min(.2, (t - prev) / 1000 || .033); prev = t; const l = lm.detectForVideo(video, t).landmarks?.[0], o = read(l, t, dt); onPose(o); draw(l, o); } timer = setTimeout(loop, Math.max(6, 28 - (performance.now() - t))); };

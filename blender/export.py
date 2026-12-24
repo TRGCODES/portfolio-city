@@ -28,7 +28,7 @@ occ=[S[0],gp]
 for T_,L in zip(T,place_t):
     for x,z,s,r in L: a=r*H; R_=np.array([[math.cos(a),0,math.sin(a)],[0,1,0],[-math.sin(a),0,math.cos(a)]]); occ.append((T_[0]*s)@R_.T+[x,0,z])
 allt=np.concatenate(occ).reshape(-1,3,3); sc=scene(allt)
-key,inv=np.unique(np.concatenate([np.round(S[0]*200),np.round(S[1]*40)],1),axis=0,return_inverse=True); inv=inv.reshape(-1); A,Bu=ao(sc,(key[:,:3]/200).astype(np.float32),(key[:,3:]/np.linalg.norm(key[:,3:],axis=1,keepdims=True)).astype(np.float32)); A=A[inv];Bu=Bu[inv]
+key,inv=np.unique(np.concatenate([np.round(S[0]*200),np.round(S[1]*40)],1),axis=0,return_inverse=True); inv=inv.reshape(-1); A,Bu=ao(sc,(key[:,:3]/200).astype(np.float32),(key[:,3:]/np.maximum(np.linalg.norm(key[:,3:],axis=1,keepdims=True),1e-6)).astype(np.float32)); A=A[inv];Bu=Bu[inv]
 tb=Bu.reshape(-1,3).all(1); cen=S[0].reshape(-1,3,3).mean(1); ny=S[1].reshape(-1,3,3).mean(1)[:,1]; tb|=(ny<-.9)&(S[0].reshape(-1,3,3)[:,:,1].max(1)<.35); area=np.linalg.norm(np.cross(S[0].reshape(-1,3,3)[:,1]-S[0].reshape(-1,3,3)[:,0],S[0].reshape(-1,3,3)[:,2]-S[0].reshape(-1,3,3)[:,0]),axis=1); tb|=area<1e-7
 _,cb=ao(sc,cen.astype(np.float32),S[1].reshape(-1,3,3)[:,0]); tb=(tb&cb)|((ny<-.9)&(S[0].reshape(-1,3,3)[:,:,1].max(1)<.35))|(area<1e-7)
 print('hidden faces removed',tb.sum(),'ao',round(time.time()-t0)); keep=~tb; gx=np.clip(((cen[:,0]+70)/28).astype(int),0,4); gz=np.clip(((cen[:,2]+70)/28).astype(int),0,4); ck=np.where(np.abs(cen[:,0])<78.6,gx*5+gz,25+(cen[:,0]<0)*4+(np.abs(cen[:,0])>110)*2+(cen[:,2]>6))

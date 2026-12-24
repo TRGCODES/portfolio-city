@@ -149,6 +149,25 @@ with B('contact'):
         for b in(-1,1): W.tube([(a*1.5,3.9,b*1.5),(a*.45,12.6,b*.45)],.12,'white',8)
     for i in range(6): k=1.4-i*.17; y=4.8+i*1.45; W.tube([(-k,y,-k),(k,y,-k),(k,y,k),(-k,y,k),(-k,y,-k)],.06,'red' if i%2 else 'white',6); W.tube([(-k,y,-k),(k-.17,y+1.45,-k+.17)],.04,'alu',5); W.tube([(k,y,k),(-k+.17,y+1.45,k-.17)],.04,'alu',5)
     W.cyl(.8,.3,'graph',y=12.5,n=24,b=.05); [W.lathe(((0,0),(.5,.12),(.6,.35),(.45,.12)),'white',x=q*1.0,y=9+q,z=.9,rx=1.3,n=18) for q in(-1,1)]; sign('Contact station',-2.72,3.0,.05,2.7,.55,-H)
+# ---------- companies he hopes to work for: original buildings, names in the city's own lettering ----------
+def BS(id):
+    p=place[id]; solid(p['x'],p['z'],p['w'],p['d']); return W.at(p['x'],0,p['z'],p['side']*H)
+with BS('nvidia'): # a graphics card stood on end: finned heatsink, shroud and three fans
+    plinth(14,11); W.box(5.2,11.2,6.2,'graph',x=-2.2,y=.5,z=.2,r=.2,seg=3); [W.cbox(5.6,.07,6.6,'alu',x=-2.2,y=1.0+i*.42,z=-.3,r=0,seg=1) for i in range(25)]
+    W.box(3.9,11.3,.5,'dark',x=-2.2,y=.5,z=3.3,r=.16,seg=2)
+    for y in(2.75,6.2,9.65): W.ccyl(1.62,.16,'dsteel',x=-2.2,y=y,z=3.56,rx=H,n=40,b=.03); W.ccyl(1.48,.17,'dark',x=-2.2,y=y,z=3.565,rx=H,n=40,b=0); W.ccyl(.34,.34,'gold',x=-2.2,y=y,z=3.68,rx=H,n=24,b=.03)
+    for x in(-4.5,.1): W.box(.22,10.8,.3,'gled',x=x,y=.8,z=3.34,r=.02)
+    W.box(5.6,.35,6.8,'gold',x=-2.2,y=11.7,z=.1,r=.08,seg=2); ac(-3.2,12.05,-.8,.8); ac(-1.2,12.05,-.8,.8); W.cyl(.05,2.6,'alu',x=.1,y=12.05,z=2.2,n=6,b=0); W.cbox(.16,.16,.16,'rled',x=.1,y=14.7,z=2.2,r=0,seg=1)
+    W.box(5.4,4.6,7,'porc',x=3.6,y=.5,z=-.6,r=.14,seg=2); W.box(5.7,.35,7.3,'gold',x=3.6,y=5.1,z=-.6,r=.06); row(1.5,6,3.4,2.92,4,.85,1.3,lit=None); door(3.7,.5,2.92,1.5,1.9); [W.box(.5,1.1,3.4,'dark',x=1.9+i*.75,y=5.45,z=-.9,r=.05) for i in range(5)]; [W.box(.52,.08,3.2,'gled',x=1.9+i*.75,y=6.2,z=-.9,r=0,cut=0) for i in range(5)]
+    W.box(6,1.25,.2,'graph',x=3.4,y=.55,z=4.86,r=.04); sign('NVIDIA',3.4,1.18,4.98,5.6,1.0,place['nvidia']['side']*H)
+with BS('anthropic'): # a calm research house: arches around a reading court, stepped roofs with gardens
+    plinth(14,11,m='graph'); W.box(12.4,3.6,7.4,'white',y=.5,z=-1.1,r=.18,seg=3); W.box(12.8,.32,7.8,'crate',y=4.1,z=-1.1,r=.08,seg=2); W.box(8.4,3.1,5.4,'white',x=-1.4,y=4.42,z=-1.6,r=.18,seg=3); W.box(8.8,.32,5.8,'crate',x=-1.4,y=7.5,z=-1.6,r=.08,seg=2); W.box(4.4,2.5,3.6,'white',x=-2.8,y=7.82,z=-1.9,r=.16,seg=3); W.box(4.8,.3,4,'crate',x=-2.8,y=10.3,z=-1.9,r=.08,seg=2)
+    for i in range(6): # arcade
+        x=-5+i*2; W.box(1.24,1.75,.16,'glass' if i%2 else 'wlit',x=x,y=.62,z=2.62,r=.02,cut=0); W.ccyl(.62,.16,'glass' if i%2 else 'wlit',x=x,y=2.37,z=2.62,rx=H,n=28,b=0)
+        W.tube([(x+.72*math.cos(t),2.37+.72*math.sin(t),2.72) for t in [math.pi*j/10 for j in range(11)]],.09,'crate',7); [W.box(.17,1.85,.17,'crate',x=x+s*.72,y=.55,z=2.72,r=.02) for s in(-1,1)]
+    row(-5,2.2,6,1.12,5,.9,1.4,mull=0); row(-4.5,-1.1,9.1,-.08,3,.7,1.1,mull=0)
+    railbox(-.1,-1.1,12.4,7.4,4.42); [W.box(2.1,.4,.9,'wood',x=4.7,y=4.45,z=q,r=.04) for q in(-3.4,1.6)]; [W.lathe(((0,0),(.36,.1),(.5,.42),(.34,.78),(0,.9)),'leaf' if j%2 else 'leaf2',x=4.0+j*.7,y=4.75,z=q,n=12) for q in(-3.4,1.6) for j in range(3)]
+    W.box(6.6,1.25,.2,'graph',x=0,y=.55,z=4.86,r=.04); sign('Anthropic',0,1.18,4.98,6.2,1.0,place['anthropic']['side']*H)
 # plaza
 W.box(17,.24,13,'conc',x=-21,z=47,r=.08,seg=2,cut=.8); [W.box(1.7,.03,1.9,'line',x=-28+i*2,y=.23,z=51.8-j*2.4,r=0,cut=0) if False else W.lathe(((.8,.22),(.8,.28),(.68,.28),(.68,.22)),'gold',x=-28+i*2,z=51.8-j*2.4,n=18) for i in range(8) for j in range(5)]
 [tree(-31,41+i*4) for i in range(4)]; [W.box(2.6,.12,.7,'wood',x=-14+0*i,y=.55,z=42.2+i*9.6,r=.03) for i in range(2)]; [W.box(.2,.55,.6,'graph',x=-14+s,z=42.2+i*9.6,r=.03) for s in(-1,1) for i in range(2)]
@@ -231,7 +250,15 @@ def qfp(x,z,m):
             with W.at(ry=s*H): [W.poly(((0,.45),(.16,.45),(.22,.08),(.42,.08),(.42,0),(.14,0),(.08,.36),(0,.36)),.12,'gold',z=-m*.6+j*m*.24,x=m*.75,r=0) for j in range(6)]
 def coil(x,z,m):
     with W.at(x,0,z): W.cyl(m,.35,'dark',n=28); W.cyl(m,.35,'dark',y=1.9,n=28); [W.lathe(((m*.8,0),(m*.88,.05),(m*.8,.1)),'gold',y=.38+i*.15,n=28) for i in range(10)]; W.cyl(m*.35,.2,'gled',y=2.2,n=16)
-for i in range(9000):
+# the parts he builds with, enlarged on small stands that face the nearest road
+from modules import modules
+MODS=modules(W); shown=[]
+def exhibit(x,z,ry,name,make,k,up,tilt):
+    with W.at(x,0,z,ry):
+        W.box(3.3,.42,2.7,'graph',r=.1,seg=2); W.box(3.05,.06,2.45,'conc',y=.4,r=.02); W.cbox(2.9,.5,.08,'graph',y=.62,z=1.27,rx=-.45,r=.03,seg=1); sign(name,0,.66,1.33,2.7,.4,ry,-.45,'tag')
+        if tilt: W.cbox(.5,up*1.05,.16,'dsteel',y=.42+up*.5,z=-.62,rx=.12,r=.03,seg=1)
+        with W.at(0,.5+up,-.35,0,tilt,0,k): make()
+for i in range(12000):
     if len(props)>=84: break
     x,z=(rnd.random()-.5)*128,(rnd.random()-.5)*124
     if max(abs(x)/66,-z/64)>.79: continue
@@ -239,10 +266,10 @@ for i in range(9000):
     if not free(x,z,m): continue
     props.append((x,z,m)); t=rnd.random()
     if t<.28: tree(x,z,.8+m*.3); solid(x,z,1.4,1.4)
-    elif t<.52: m=min(m,1.25); cap(x,z,m,1.5+rnd.random()*1.5,rnd.choice(['dgreen','blue','redd','graph'])); solid(x,z,m*1.8,m*1.8)
-    elif t<.66: sink(x,z,m,1.4+rnd.random()*2); solid(x,z,m*1.8,m*1.8)
-    elif t<.84: qfp(x,z,m*1.2); solid(x,z,m*2.2,m*2.2)
-    else: coil(x,z,m*.9); solid(x,z,m*1.7,m*1.7)
+    else:
+        props.pop(); k=MODS[len(shown)%len(MODS)] if len(shown)<34 else None
+        if not k or not free(x,z,1.9): continue
+        near=min([(abs(x-r),(-H if x>r else H)) for r in(-46,0,46) if -50<z<36]+[(abs(z-r),(math.pi if z>r else 0)) for r in(32,6,-20,-46) if abs(x)<50] or [(0,0)]); props.append((x,z,1.95)); shown.append(k[0]); exhibit(x,z,near[1],*k); solid(x,z,2.9,2.9)
 # street lamps
 def lamp(x,z,a):
     if any(math.hypot(x-p['pad'][0],z-p['pad'][1])<4 for p in PL): return
@@ -414,7 +441,7 @@ for i in range(20000):
     x,z=(rnd.random()-.5)*133,(rnd.random()-.5)*133
     if not(abs(x)>54.2 or (z<-60 and abs(x)>42.5)): continue
     if abs(z+66)<3.6 and abs(x)<54 : continue
-    if z>58 or abs(z-6)<7.6: continue
+    if z>58 or abs(z-6)<7.6 or abs(z-20)<9.8: continue
     if any(math.hypot(x-a,z-b)<4.4 for a,b in spots): continue
     if math.hypot(abs(x)-64,abs(z)-64)<4.5: continue
     spots.append((x,z)); k=rnd.randrange(len(defs)); sc=.82+rnd.random()*.3; place_t[k].append([round(x,2),round(z,2),round(sc,3),rnd.randrange(4)]); solid(x,z,4*sc,4*sc)
