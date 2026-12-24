@@ -35,11 +35,11 @@ export function traffic(rnd, attack) { const u = (a, b) => a + rnd() * (b - a), 
   if (!attack) return (k ? [u(1, 26), u(0, 26), 1 + (rnd() * 4 | 0), u(1, 60)] : [u(20, 80), u(8, 58), 1 + (rnd() * 7 | 0), u(.4, 12)]).map(v => +v.toFixed(1));
   return (k === 0 ? [u(40, 160), u(42, 99), 1 + (rnd() * 2 | 0), u(0, 4)] : k === 1 ? [u(10, 50), u(30, 95), 5 + (rnd() * 40 | 0), u(0, 2)] : [u(8, 30), u(24, 70), 1, u(.2, 4)]).map(v => +v.toFixed(1)); }
 // Hand landmarks -> drive command. Open palm works like a joystick, fist stops, pinch opens.
-export function readHand(l) {
+export function readHand(l, o = { x: .5, y: .56 }) { // o is where the palm rests
   const d = (a, b) => Math.hypot(l[a].x - l[b].x, l[a].y - l[b].y, (l[a].z || 0) - (l[b].z || 0)), palm = d(0, 9) || 1e-6;
   const fingers = [d(4, 17) / d(2, 17) - .75, ...[[8, 5], [12, 9], [16, 13], [20, 17]].map(([t, m]) => (d(t, 0) / d(m, 0) - 1.05) / .75)].map((v, i) => Math.max(0, Math.min(1, i ? v : v * 1.6)));
   const open = fingers.slice(1).filter(v => v > .45).length, curled = fingers.slice(1).filter(v => v < .3).length, pinch = d(4, 8) / palm < .28 && fingers[2] > .4;
   const cx = 1 - (l[0].x + l[5].x + l[17].x) / 3, cy = (l[0].y + l[5].y + l[17].y) / 3, dz = (v, z) => Math.abs(v) < z ? 0 : Math.sign(v) * (Math.abs(v) - z);
   const pose = pinch ? 'pinch' : curled >= 4 ? 'fist' : open >= 3 ? 'palm' : 'other';
-  return { pose, fingers, cx, cy, steer: Math.max(-1, Math.min(1, dz(cx - .5, .06) / .24)), throttle: Math.max(-1, Math.min(1, dz(.56 - cy, .05) / .2)) };
+  return { pose, fingers, cx, cy, steer: Math.max(-1, Math.min(1, dz(cx - o.x, .045) / .2)), throttle: Math.max(-1, Math.min(1, dz(o.y - cy, .04) / .13)) };
 }
