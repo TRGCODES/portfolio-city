@@ -262,24 +262,21 @@ def coil(x,z,m):
     with W.at(x,0,z): W.cyl(m,.35,'dark',n=28); W.cyl(m,.35,'dark',y=1.9,n=28); [W.lathe(((m*.8,0),(m*.88,.05),(m*.8,.1)),'gold',y=.38+i*.15,n=28) for i in range(10)]; W.cyl(m*.35,.2,'gled',y=2.2,n=16)
 # the parts he builds with, enlarged on small stands that face the nearest road
 from modules import modules
-MODS=modules(W); shown=[]
+MODS=modules(W) # each part stands in the city once, beside a road and spread over all three boards
+SPOTS=[(-7,54,1.5708),(10.5,25,0.0000),(-35,38.5,3.1416),(31.5,40,3.1416),(36,12,3.1416),(-61.5,0.5,0),(30,-14.5,3.1416),(-5.5,-25.5,0.0000),(61.5,0.5,0.0000),(-54,-22,1.5708),(8,-54,0.0000),(-45.5,-54,0.0000),(45.5,-54,0.0000),(96.5,26,3.1416),(133,-14,0.0000),(-79.5,13.5,3.1416),(-126.5,12,3.1416)]
 def exhibit(x,z,ry,name,make,k,up,tilt):
     with W.at(x,0,z,ry):
         W.box(3.3,.42,2.7,'graph',r=.1,seg=2); W.box(3.05,.06,2.45,'conc',y=.4,r=.02); W.cbox(2.9,.5,.08,'graph',y=.62,z=1.27,rx=-.45,r=.03,seg=1); sign(name,0,.66,1.33,2.7,.4,ry,-.45,'tag')
         if tilt: W.cbox(.5,up*1.05,.16,'dsteel',y=.42+up*.5,z=-.62,rx=.12,r=.03,seg=1)
         with W.at(0,.5+up,-.35,0,tilt,0,k): make()
+for (x,z,ry),k in zip(SPOTS,MODS): props.append((x,z,2.6)); exhibit(x,z,ry,*k); solid(x,z,2.9,2.9)
 for i in range(12000):
-    if len(props)>=84: break
+    if len(props)>=17+30: break
     x,z=(rnd.random()-.5)*128,(rnd.random()-.5)*124
     if max(abs(x)/66,-z/64)>.79: continue
     m=.8+rnd.random()*.9
     if not free(x,z,m): continue
-    props.append((x,z,m)); t=rnd.random()
-    if t<.28: tree(x,z,.8+m*.3); solid(x,z,1.4,1.4)
-    else:
-        props.pop(); k=MODS[len(shown)%len(MODS)] if len(shown)<34 else None
-        if not k or not free(x,z,1.9): continue
-        near=min([(abs(x-r),(-H if x>r else H)) for r in(-46,0,46) if -50<z<36]+[(abs(z-r),(math.pi if z>r else 0)) for r in(32,6,-20,-46) if abs(x)<50] or [(0,0)]); props.append((x,z,1.95)); shown.append(k[0]); exhibit(x,z,near[1],*k); solid(x,z,2.9,2.9)
+    props.append((x,z,m+1.4)); tree(x,z,.8+m*.3); solid(x,z,1.4,1.4)
 # street lamps
 def lamp(x,z,a):
     if any(math.hypot(x-p['pad'][0],z-p['pad'][1])<4 for p in PL): return
@@ -422,8 +419,8 @@ for a,b in zip(pts,pts[1:]):
 def pylon(x,z,ry): 
     with W.at(x,0,z,ry): W.box(1.6,.3,1.6,'graph',r=.06); W.lathe(((.6,.3),(.42,1),(.34,9.6),(.6,11.2),(.78,11.9)),'conc',n=18)
     solid(x,z,1.2,1.2)
-for q in(-5,-4,-3,-2,-1,1,2): [pylon(s*51.6,q*11+(4 if q else 0)+(2 if q==1 else 0)-(1.5 if q==-1 else 0),0) for s in(-1,1)]
-[pylon(q,38.4,0) for q in(-43,-12.6,12.6,43)]; [pylon(q,-66,0) for q in(-33,-22,-10,10,22,33)]
+for q in(-5,-4,-3,-2,-1,1,2): [pylon(s*51.6,{1:11.7,2:29}.get(q,q*11+(4 if q else 0)-(1.5 if q==-1 else 0)),0) for s in(-1,1)]
+[pylon(q,38.4,0) for q in(-43,-12.6,12.6,36)]; [pylon(q,-66,0) for q in(-33,-22,-10,10,22,33)]
 # edge-connector and board slab are made in the web page
 # ---------- skyline towers, instanced ----------
 T={}
