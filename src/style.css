@@ -89,3 +89,4 @@ fieldset{border:0;padding:0;margin:16px 0}legend{font-weight:600;padding:0;margi
 @media(max-height:520px){#panel .stage img,.stage video{max-height:74vh}}
 #panel .kind{display:inline-block;background:var(--gold);color:var(--ink);font-weight:650;font-size:15px;border-radius:5px;padding:4px 10px;margin:4px 0 6px}
 #intro button:disabled{opacity:.6;cursor:progress}#start{min-width:132px}
+#fb fieldset{position:relative}.stars input,.picks input{left:0;bottom:0}

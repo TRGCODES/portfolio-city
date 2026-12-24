@@ -2,6 +2,7 @@
 
 The site is a Cloudflare Worker called `rishabh` with static assets and the D1 database `portfolio-city` (`ef9c4b32-007c-4c54-9cec-d22df8e0099c`). With a logged-in `wrangler`, `npm run build && npx wrangler deploy` is all it takes. Without one, these steps do the same through the Cloudflare API.
 
+0. With the built site served locally (`npx wrangler dev`), run `python3 maintain/qa.py`. It checks physics, routes, hand signs, light by day and night, sound, every panel, picture and clip, the controls on six screen sizes and the resume. Release only when it says ALL CHECKS PASSED, and look at the pictures it saves.
 1. `bash maintain/ship.sh "What changed"` prints a commit SHA.
 2. `CREATE TABLE IF NOT EXISTS deploy(k TEXT PRIMARY KEY, v TEXT)` in D1. Create the Worker `site-uploader` from `maintain/uploader.js` (module, compatibility date 2026-12-01, flag `nodejs_compat`, D1 binding `DB`), and turn on its workers.dev address. Wait 15 seconds.
 3. Open `https://site-uploader.trgcodes.workers.dev/?m=<SHA>` and expect `manifest ok`.

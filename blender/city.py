@@ -153,13 +153,13 @@ with B('contact'):
 def BS(id):
     p=place[id]; solid(p['x'],p['z'],p['w'],p['d']); return W.at(p['x'],0,p['z'],p['side']*H)
 with BS('nvidia'): # a graphics card stood on end: finned heatsink, shroud and three fans
-    plinth(14,11); W.box(5.2,11.2,6.2,'graph',x=-2.2,y=.5,z=.2,r=.2,seg=3); [W.cbox(5.6,.07,6.6,'alu',x=-2.2,y=1.0+i*.42,z=-.3,r=0,seg=1) for i in range(25)]
-    W.box(3.9,11.3,.5,'dark',x=-2.2,y=.5,z=3.3,r=.16,seg=2)
-    for y in(2.75,6.2,9.65): W.ccyl(1.62,.16,'dsteel',x=-2.2,y=y,z=3.56,rx=H,n=40,b=.03); W.ccyl(1.48,.17,'dark',x=-2.2,y=y,z=3.565,rx=H,n=40,b=0); W.ccyl(.34,.34,'gold',x=-2.2,y=y,z=3.68,rx=H,n=24,b=.03)
-    for x in(-4.5,.1): W.box(.22,10.8,.3,'gled',x=x,y=.8,z=3.34,r=.02)
-    W.box(5.6,.35,6.8,'gold',x=-2.2,y=11.7,z=.1,r=.08,seg=2); ac(-3.2,12.05,-.8,.8); ac(-1.2,12.05,-.8,.8); W.cyl(.05,2.6,'alu',x=.1,y=12.05,z=2.2,n=6,b=0); W.cbox(.16,.16,.16,'rled',x=.1,y=14.7,z=2.2,r=0,seg=1)
-    W.box(5.4,4.6,7,'porc',x=3.6,y=.5,z=-.6,r=.14,seg=2); W.box(5.7,.35,7.3,'gold',x=3.6,y=5.1,z=-.6,r=.06); row(1.5,6,3.4,2.92,4,.85,1.3,lit=None); door(3.7,.5,2.92,1.5,1.9); [W.box(.5,1.1,3.4,'dark',x=1.9+i*.75,y=5.45,z=-.9,r=.05) for i in range(5)]; [W.box(.52,.08,3.2,'gled',x=1.9+i*.75,y=6.2,z=-.9,r=0,cut=0) for i in range(5)]
-    W.box(6,1.25,.2,'graph',x=3.4,y=.55,z=4.86,r=.04); sign('NVIDIA',3.4,1.18,4.98,5.6,1.0,place['nvidia']['side']*H)
+    plinth(14,11,m='vblack'); W.box(5.2,11.2,6.2,'vblack',x=-2.2,y=.5,z=.2,r=.2,seg=3); [W.cbox(5.6,.07,6.6,'alu',x=-2.2,y=1.0+i*.42,z=-.3,r=0,seg=1) for i in range(25)]
+    W.box(3.9,11.3,.5,'vgreen',x=-2.2,y=.5,z=3.3,r=.16,seg=2)
+    for y in(2.75,6.2,9.65): W.ccyl(1.62,.16,'dsteel',x=-2.2,y=y,z=3.56,rx=H,n=40,b=.03); W.ccyl(1.48,.17,'dark',x=-2.2,y=y,z=3.565,rx=H,n=40,b=0); W.ccyl(.34,.34,'vgreen',x=-2.2,y=y,z=3.68,rx=H,n=24,b=.03)
+    for x in(-4.5,.1): W.box(.22,10.8,.3,'vglow',x=x,y=.8,z=3.34,r=.02)
+    W.box(5.6,.35,6.8,'vgreen',x=-2.2,y=11.7,z=.1,r=.08,seg=2); ac(-3.2,12.05,-.8,.8); ac(-1.2,12.05,-.8,.8); W.cyl(.05,2.6,'alu',x=.1,y=12.05,z=2.2,n=6,b=0); W.cbox(.16,.16,.16,'rled',x=.1,y=14.7,z=2.2,r=0,seg=1)
+    W.box(5.4,4.6,7,'vblack',x=3.6,y=.5,z=-.6,r=.14,seg=2); W.box(5.7,.35,7.3,'vgreen',x=3.6,y=5.1,z=-.6,r=.06); row(1.5,6,3.4,2.92,4,.85,1.3,lit=1); door(3.7,.5,2.92,1.5,1.9); [W.box(.5,1.1,3.4,'dark',x=1.9+i*.75,y=5.45,z=-.9,r=.05) for i in range(5)]; [W.box(.52,.08,3.2,'vglow',x=1.9+i*.75,y=6.2,z=-.9,r=0,cut=0) for i in range(5)]
+    W.box(6,1.4,.2,'nsign',x=3.4,y=.55,z=4.86,r=.04); sign('NVIDIA',3.4,1.25,4.98,5.6,1.0,place['nvidia']['side']*H,0,'nvidia')
 with BS('billing'): # a corner shop with a striped awning and a giant printed bill on the roof
     plinth(11,10); W.box(9.4,4,6.2,'porc',y=.5,z=-1.3,r=.14,seg=2); W.box(9.7,.35,6.5,'gold',y=4.4,z=-1.3,r=.07,seg=2); W.box(9,.16,5.8,'graph',y=4.7,z=-1.3,r=.03); row(-4.3,-1.0,1.8,1.82,3,.95,1.7,lit=1); row(1.9,4.3,1.8,1.82,2,1.0,1.7,lit=1); door(.45,.5,1.82,1.5,2.1)
     for i in range(12): W.cbox(.76,.1,1.75,'red' if i%2 else 'white',x=-4.18+i*.76,y=3.42,z=2.58,rx=.42,r=.03,seg=1); W.cyl(.38,.1,'red' if i%2 else 'white',x=-4.18+i*.76,y=3.0,z=3.3,n=14,b=.02) if False else W.cbox(.76,.34,.08,'red' if i%2 else 'white',x=-4.18+i*.76,y=2.9,z=3.36,r=.03,seg=1)
@@ -170,13 +170,13 @@ with BS('billing'): # a corner shop with a striped awning and a giant printed bi
     ac(-3.6,4.88,-2.6,.6); vent(3.7,4.88,-2.8); crate(4.6,3.9,.7,.5); crate(4.55,3.2,.6,.5,'crateb',.2)
     W.box(5.6,1.15,.2,'graph',x=-1.4,y=.5,z=4.5,r=.04); sign('Billing app',-1.4,1.08,4.62,5.2,.9,place['billing']['side']*H)
 with BS('anthropic'): # a calm research house: arches around a reading court, stepped roofs with gardens
-    plinth(14,11,m='graph'); W.box(12.4,3.6,7.4,'white',y=.5,z=-1.1,r=.18,seg=3); W.box(12.8,.32,7.8,'crate',y=4.1,z=-1.1,r=.08,seg=2); W.box(8.4,3.1,5.4,'white',x=-1.4,y=4.42,z=-1.6,r=.18,seg=3); W.box(8.8,.32,5.8,'crate',x=-1.4,y=7.5,z=-1.6,r=.08,seg=2); W.box(4.4,2.5,3.6,'white',x=-2.8,y=7.82,z=-1.9,r=.16,seg=3); W.box(4.8,.3,4,'crate',x=-2.8,y=10.3,z=-1.9,r=.08,seg=2)
+    plinth(14,11,m='clayd'); W.box(12.4,3.6,7.4,'ivory',y=.5,z=-1.1,r=.18,seg=3); W.box(12.8,.32,7.8,'clay',y=4.1,z=-1.1,r=.08,seg=2); W.box(8.4,3.1,5.4,'ivory',x=-1.4,y=4.42,z=-1.6,r=.18,seg=3); W.box(8.8,.32,5.8,'clay',x=-1.4,y=7.5,z=-1.6,r=.08,seg=2); W.box(4.4,2.5,3.6,'ivory',x=-2.8,y=7.82,z=-1.9,r=.16,seg=3); W.box(4.8,.3,4,'clay',x=-2.8,y=10.3,z=-1.9,r=.08,seg=2)
     for i in range(6): # arcade
         x=-5+i*2; W.box(1.24,1.75,.16,'glass' if i%2 else 'wlit',x=x,y=.62,z=2.62,r=.02,cut=0); W.ccyl(.62,.16,'glass' if i%2 else 'wlit',x=x,y=2.37,z=2.62,rx=H,n=28,b=0)
-        W.tube([(x+.72*math.cos(t),2.37+.72*math.sin(t),2.72) for t in [math.pi*j/10 for j in range(11)]],.09,'crate',7); [W.box(.17,1.85,.17,'crate',x=x+s*.72,y=.55,z=2.72,r=.02) for s in(-1,1)]
+        W.tube([(x+.72*math.cos(t),2.37+.72*math.sin(t),2.72) for t in [math.pi*j/10 for j in range(11)]],.09,'clay',7); [W.box(.17,1.85,.17,'clay',x=x+s*.72,y=.55,z=2.72,r=.02) for s in(-1,1)]
     row(-5,2.2,6,1.12,5,.9,1.4,mull=0); row(-4.5,-1.1,9.1,-.08,3,.7,1.1,mull=0)
     railbox(-.1,-1.1,12.4,7.4,4.42); [W.box(2.1,.4,.9,'wood',x=4.7,y=4.45,z=q,r=.04) for q in(-3.4,1.6)]; [W.lathe(((0,0),(.36,.1),(.5,.42),(.34,.78),(0,.9)),'leaf' if j%2 else 'leaf2',x=4.0+j*.7,y=4.75,z=q,n=12) for q in(-3.4,1.6) for j in range(3)]
-    W.box(6.6,1.25,.2,'graph',x=0,y=.55,z=4.86,r=.04); sign('Anthropic',0,1.18,4.98,6.2,1.0,place['anthropic']['side']*H)
+    W.box(6.6,1.4,.2,'nsign',x=0,y=.55,z=4.86,r=.04); sign('Anthropic',0,1.25,4.98,6.2,1.0,place['anthropic']['side']*H,0,'anthropic')
 with (solid(place['feedback']['x'],place['feedback']['z'],13,8) or W.at(place['feedback']['x'],0,place['feedback']['z'],math.pi)): # an open stage: five stars over a big speech bubble, benches and a letter box
     plinth(13,8); W.box(11.6,.5,.7,'graph',y=.5,z=-2.9,r=.08); [W.cyl(.16,5.6,'alu',x=x,y=.5,z=-2.9,n=16) for x in(-5.4,5.4)]
     W.tube([(5.4*math.cos(t),5.9+1.5*math.sin(t),-2.9) for t in [math.pi*i/20 for i in range(21)]],.17,'alu',10)
