@@ -2,7 +2,7 @@
 import bpy, bmesh, math, numpy as np
 from mathutils import Matrix, Vector
 P = { # name: colour, roughness, metalness, glow
- 'porc':('#efe8e6',.42,0,0),'white':('#f8f5ea',.34,0,0),'cream':('#dcd4d2',.55,0,0),'red':('#f0553a',.34,.05,0),'redd':('#b83c2e',.45,.05,0),
+ 'porc':('#efe8e6',.42,0,0),'white':('#f8f5ea',.34,0,0),'cream':('#dcd4d2',.55,0,0),'plum':('#75688f',.5,0,0),'red':('#f0553a',.34,.05,0),'redd':('#b83c2e',.45,.05,0),
  'gold':('#f0b042',.28,.9,0),'brass':('#b98a35',.4,.85,0),'steel':('#8c98b4',.38,.75,0),'dsteel':('#566182',.42,.7,0),'alu':('#cdd2de',.3,.85,0),
  'graph':('#262d47',.5,.25,0),'dark':('#151a2c',.6,.2,0),'rub':('#1a1c1c',.88,0,0),'green':('#2b72a8',.5,0,0),'dgreen':('#1e4f80',.5,.05,0),'chip':('#20273f',.55,.05,0),
  'glass':('#5b80b0',.08,.7,0),'wlit':('#ffc98a',.3,.1,1.5),'wdim':('#3a4c78',.14,.5,0),'lamp':('#ffd79a',.4,0,2.2),'rled':('#ff4a2c',.4,0,2),'gled':('#3fe6ff',.4,0,2),'scr':('#7fe4f2',.3,0,1.3),'scr2':('#ffb765',.3,0,1.3),

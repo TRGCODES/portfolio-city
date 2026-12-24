@@ -400,14 +400,14 @@ def tower(kind,s,fl,body,trim):
             for b in range(bays+1): W.box(.12 if 0<b<bays else .26,h,.12 if 0<b<bays else .26,body,x=-s/2+s*b/bays if 0<b<bays else (-s/2+.08 if b==0 else s/2-.08),y=.35,z=s/2-.05,r=0,cut=0) if b<bays or kind==0 or True else None
             for f in range(fl):
                 for b in range(bays):
-                    if rnd.random()<.3: W.cbox(s/bays-.14,fh-.32,.05,'wlit',x=-s/2+s*(b+.5)/bays,y=.35+f*fh+fh*.6,z=s/2-.055,r=0,seg=1)
+                    if rnd.random()<.18: W.cbox(s/bays-.14,fh-.32,.05,'wlit',x=-s/2+s*(b+.5)/bays,y=.35+f*fh+fh*.6,z=s/2-.055,r=0,seg=1)
     y=.35+h+.2; W.box(s+.2,.3,s+.2,trim,y=y-.05,r=.05)
     if kind==0: ac(-s*.2,y+.25,0,.6); vent(s*.28,y+.25,s*.25); W.cyl(.05,2.2,'alu',x=s*.3,y=y,z=-s*.3,n=6,b=0); W.cbox(.14,.14,.14,'rled',x=s*.3,y=y+2.3,z=-s*.3,r=0,seg=1)
     if kind==1: W.box(s*.66,1.6,s*.66,body,y=y+.2,r=.06); W.box(s*.72,.16,s*.72,trim,y=y+1.8,r=.03); [W.box(s*.5,.6,.05,'wlit',y=y+.7,z=q*s*.335,r=0,cut=0) for q in(-1,1)]; W.cyl(.06,2.8,'alu',y=y+1.9,n=6,b=0); W.cbox(.16,.16,.16,'rled',y=y+4.8,r=0,seg=1)
     if kind==2: W.cyl(s*.3,1.1,'alu',y=y+.6,n=22); W.lathe(((0,1.5),(s*.2,1.35),(s*.31,1.1)),'alu',y=y+.6,n=22); [W.cyl(.05,.6,'dsteel',x=a*s*.2,y=y+.1,z=b*s*.2,n=6,b=0) for a in(-1,1) for b in(-1,1)]; ac(s*.0,y+.2,-s*.34,.4)
     if kind==3: solar(-s*.28,y+.2,0,0,2) if s>2 else None; vent(-s*.3,y+.2,-s*.3); W.box(s*.4,.8,s*.3,'dsteel',x=s*.2,y=y+.2,z=-s*.28,r=.04)
     r=W.done(); W=keep; return r
-defs=[(0,3.2,9,'porc','red'),(1,3.6,13,'cream','gold'),(2,3.0,7,'alu','graph'),(3,3.4,11,'white','green'),(1,2.8,16,'dsteel','gold'),(0,3.0,12,'redd','cream')]
+defs=[(0,3.2,9,'porc','plum'),(1,3.6,13,'cream','gold'),(2,3.0,7,'alu','graph'),(3,3.4,11,'white','green'),(1,2.8,16,'dsteel','gold'),(0,3.0,12,'plum','cream')]
 T=[tower(*d) for d in defs]; place_t=[[] for _ in defs]; spots=[]
 for i in range(20000):
     if len(spots)>=74: break
