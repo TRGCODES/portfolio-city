@@ -18,9 +18,9 @@ function ground(small) {
     for (let l = 0; l < lanes; l++) { let a = x + l * .75, b = z + l * .75; g.strokeStyle = r() < .12 ? '#3d8a69' : C.trace; g.lineWidth = .32 * k; g.beginPath(); g.moveTo(X(a), X(b)); const sx = a, sz = b; for (const [d, len] of segs) { a += Math.cos(d * Math.PI / 4) * len; b += Math.sin(d * Math.PI / 4) * len; g.lineTo(X(a), X(b)); } g.stroke(); via(sx, sz, .42); via(a, b, .42); } }
   // roads
   const road = (w, col) => { g.strokeStyle = col; g.lineWidth = w * k; for (const z of roadsH) { g.beginPath(); g.moveTo(X(-46), X(z)); g.lineTo(X(46), X(z)); g.stroke(); } for (const x of roadsV) { g.beginPath(); g.moveTo(X(x), X(-46)); g.lineTo(X(x), X(x ? 32 : 54)); g.stroke(); } };
-  road(RW + 1.1, C.gold); road(RW, '#2a3833');
-  g.setLineDash([1.6 * k, 2.2 * k]); g.lineCap = 'butt'; road(.22, '#d8cfae'); g.setLineDash([]);
-  for (const z of roadsH) for (const x of roadsV) { g.fillStyle = '#2a3833'; g.beginPath(); g.arc(X(x), X(z), 4.6 * k, 0, 7); g.fill(); g.strokeStyle = C.gold; g.lineWidth = .4 * k; g.beginPath(); g.arc(X(x), X(z), 1.6 * k, 0, 7); g.stroke(); }
+  road(RW + 1.1, C.gold); road(RW, '#66746b');
+  g.setLineDash([1.6 * k, 2.2 * k]); g.lineCap = 'butt'; road(.22, '#f3f0e2'); g.setLineDash([]);
+  for (const z of roadsH) for (const x of roadsV) { g.fillStyle = '#66746b'; g.beginPath(); g.arc(X(x), X(z), 4.6 * k, 0, 7); g.fill(); g.strokeStyle = C.gold; g.lineWidth = .4 * k; g.beginPath(); g.arc(X(x), X(z), 1.6 * k, 0, 7); g.stroke(); }
   // silkscreen: outlines, pads and names
   const font = (s, w = 700) => g.font = `${w} ${s * k}px "Anybody Variable", sans-serif`;
   for (const p of places) {

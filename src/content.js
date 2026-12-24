@@ -31,7 +31,7 @@ export const projects = [
     role: 'Team of four, AI and ML project', demo: 'burn' },
   { id: 'gestro', ref: 'U4', name: 'GESTRO', tag: 'Hand-gesture rover',
     short: 'Tilt your hand and the rover follows. A sensor glove drives it over a direct radio link.',
-    what: 'A glove with a motion sensor reads how your hand tilts and sends it to the rover over ESP-NOW, with no router in between. I calibrated the sensor from logged tilt readings. A smaller 3D-printed version with a camera and obstacle sensing is in development.',
+    what: 'A glove with a motion sensor reads how your hand tilts and sends it to the rover over ESP-NOW, with no router in between. I calibrated the sensor from logged tilt readings. A smaller 3D-printed version with a camera and laser obstacle sensing is in development, and its body is the rover you are driving here.',
     facts: [['2', 'ESP32 boards, one on the hand and one on the rover'], ['ESP-NOW', 'direct link, no Wi-Fi router']],
     stack: ['ESP32-C3', 'MPU6050', 'ESP-NOW', 'C++', 'CadQuery', '3D printing'],
     role: 'Personal project', demo: 'tilt' },

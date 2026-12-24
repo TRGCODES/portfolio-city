@@ -1,6 +1,6 @@
 # Portfolio city
 
-My portfolio as a robotics city built on a giant circuit board. Drive a rescue rover between buildings, each one a project of mine, or steer it with your hand through the webcam.
+My portfolio as a robotics city built on a giant circuit board. Drive GESTRO, my gesture rover, between buildings, each one a project of mine, or steer it with your hand through the webcam.
 
 **Live:** https://rishabh.trgcodes.workers.dev · **Plain resume:** https://rishabh.trgcodes.workers.dev/resume
 
@@ -8,7 +8,7 @@ My portfolio as a robotics city built on a giant circuit board. Drive a rescue r
 
 | In the city | How it works |
 |---|---|
-| The rover | The actual ARROW Lite chassis, converted from the STL that was 3D printed |
+| The rover | The GESTRO v1.2 body, converted from the CAD parts that go to the 3D printer |
 | Autopilot | A* on a 70 × 70 grid of the city, roads cost less than grass |
 | Robot arm by the plaza | Two-joint inverse kinematics, tracking the rover |
 | Hand driving | MediaPipe hand landmarks turned into throttle and steering. Video never leaves the browser |
@@ -36,4 +36,4 @@ Projects, skills and experience live in `src/content.js`. Profile links live in 
 
 ## License
 
-MIT for the code. Project content and the ARROW Lite chassis belong to their authors.
+MIT for the code. Project content belongs to its authors.
