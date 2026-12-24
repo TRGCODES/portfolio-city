@@ -1,5 +1,5 @@
 import fs from 'node:fs'; import { ICON } from '../src/icons.js'; import * as c from '../src/content.js';
-const { me, projects, workshop, experience, education, skills, certs, studying } = c, li = u => u.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, ''), N = 11;
+const { me, projects, workshop, experience, education, skills, certs, studying } = c, li = u => u.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, ''), N = 12;
 // ---------- drawings: each one shows how the project works ----------
 const svg = (b, l) => `<svg viewBox="0 0 240 180" role="img" aria-label="${l}">${b}</svg>`, dot = (x, y, r, f, o = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${o}/>`, line = (d, s, w = 3, o = '') => `<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${o}/>`;
 const art = {
