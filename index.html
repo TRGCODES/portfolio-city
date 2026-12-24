@@ -3,22 +3,22 @@
 <title>Rishabh Gotawat, robotics and machine learning</title>
 <meta name="description" content="Drive a gesture rover through a robotics city built from the projects of Rishabh Gotawat, a B.Tech AI and ML student in Bengaluru.">
 <meta property="og:title" content="Rishabh Gotawat's robotics city"><meta property="og:description" content="Drive a gesture rover through his projects, or steer it with your hand."><meta property="og:type" content="website"><meta property="og:image" content="https://rishabh.trgcodes.workers.dev/img/card.jpg"><meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#1d5a44"><link rel="icon" href="/icon.svg" type="image/svg+xml">  <script type="module" crossorigin src="/assets/index-Bnv6Z-fq.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-DkDsmcze.css">
+<meta name="theme-color" content="#1a2558"><link rel="icon" href="/icon.svg" type="image/svg+xml">  <script type="module" crossorigin src="/assets/index-pxvTz0gB.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-ai_Y3W4A.css">
 </head>
 <body>
 <canvas id="view" tabindex="0" aria-label="3D city. Drive with the arrow keys or W A S D."></canvas>
 <svg id="marks" aria-hidden="true"></svg>
 <header id="bar" hidden><button class="who" id="home"><b>Rishabh Gotawat</b><span>Robotics and machine learning</span></button><nav><button id="bPlaces">Places</button><a href="/resume" class="btn">Resume</a><button id="bContact" class="hot">Contact</button></nav></header>
-<section id="intro"><img class="me" src="/img/me.webp" alt="" width="96" height="96"><h1>Rishabh Gotawat</h1><p class="line">I build robots and the machine learning that runs them. This city is made of my projects. Drive in.</p><div class="row"><button class="hot" id="start">Start driving</button><a class="btn" href="/resume">Read the resume</a></div><p class="load" id="load" role="status">Powering up the board</p></section>
+<section id="intro"><img class="me" src="/img/me.webp" alt="" width="96" height="96"><h1>Rishabh Gotawat</h1><p class="line">I build robots and the machine learning that runs them. This city is made of my projects. Drive in.</p><form id="enter"><label for="who">Your name or a username</label><div class="row"><input id="who" maxlength="20" autocomplete="nickname" placeholder="Leave empty to stay a guest"><button class="hot" id="start">Enter the city</button></div><p class="load">Shown to others only if you save a time on the leaderboard.</p></form><p class="row"><a class="btn" href="/resume">Read the resume</a></p><p class="load" id="load" role="status">Powering up the board</p></section>
 <canvas id="map" width="560" height="280" hidden role="img" aria-label="City map. Click a building to drive there."></canvas>
 <div id="prompt" hidden><button class="hot"></button></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="hud" hidden><p><b id="spd">0</b> km/h</p><div id="fuel" role="img" aria-label="Boost left"><i></i></div><span>Boost</span></div>
 <div id="trick" role="status" aria-live="polite"></div>
-<div id="side" hidden><button id="tHide" aria-expanded="true" aria-controls="tools" aria-label="Hide the controls"><svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><path d="M2 2l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4"/></svg><span>Hide</span></button><div id="tools"><button id="tPulse">Send a pulse</button><button id="tHand" aria-pressed="false">Drive with my hand</button><button id="tRun">Rescue run</button><button id="tNight" aria-pressed="false">Night</button><button id="tGfx" aria-pressed="false">Graphics</button><button id="tSound" aria-pressed="false">Sound</button></div></div>
+<div id="side" hidden><button id="tHide" aria-expanded="true" aria-controls="tools" aria-label="Hide the controls"><svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><path d="M2 2l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4"/></svg><span>Hide</span></button><div id="tools"><button id="tBot" aria-pressed="false">Walk as a robot</button><button id="tPulse">Send a pulse</button><button id="tHand" aria-pressed="false">Drive with my hand</button><button id="tRun">Rescue run</button><button id="tNight" aria-pressed="false">Night</button><button id="tGfx" aria-pressed="false">Graphics</button><button id="tSound" aria-pressed="false">Sound</button></div></div>
 <div id="act" hidden><button id="tJump">Jump</button><button id="tBoost" class="hot">Boost</button></div>
-<div id="cam" hidden><canvas width="240" height="180"></canvas><video playsinline muted hidden></video><p role="status"></p></div>
+<div id="cam" hidden><canvas width="480" height="360"></canvas><video playsinline muted hidden></video><p role="status"></p></div>
 <div id="stick" hidden aria-hidden="true"><i></i></div>
 <aside id="panel" hidden aria-label="Details" tabindex="-1"><button class="x" aria-label="Close">Close</button><div class="in"></div></aside>
 <noscript><p class="no">This city needs JavaScript. <a href="/resume">Read the resume instead.</a></p></noscript></body></html>
