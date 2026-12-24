@@ -7,6 +7,7 @@ export const me = {
     { id: 'github', label: 'GitHub', url: 'https://github.com/TRGCODES' },
     { id: 'kaggle', label: 'Kaggle', url: 'https://www.kaggle.com/rishabhgotawat' },
     { id: 'leetcode', label: 'LeetCode', url: 'https://leetcode.com/u/WFDDSZv9uA/' },
+    { id: 'instagram', label: 'Instagram', url: 'https://www.instagram.com/rishabhgotawat/' },
   ],
 };
 export const projects = [

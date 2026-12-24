@@ -6,4 +6,4 @@ CREATE TABLE IF NOT EXISTS scores(id INTEGER PRIMARY KEY, tag TEXT NOT NULL, ms 
 CREATE TABLE IF NOT EXISTS counts(id TEXT PRIMARY KEY, n INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS hits(id TEXT NOT NULL, hour INTEGER NOT NULL, n INTEGER NOT NULL, PRIMARY KEY(id,hour));
 CREATE INDEX IF NOT EXISTS scores_ms ON scores(ms);
-INSERT OR IGNORE INTO links VALUES('linkedin','LinkedIn','https://www.linkedin.com/in/rishabh-gotawat-294b60330/',1),('github','GitHub','https://github.com/TRGCODES',2),('kaggle','Kaggle','https://www.kaggle.com/rishabhgotawat',3),('leetcode','LeetCode','https://leetcode.com/u/WFDDSZv9uA/',4);
+INSERT OR IGNORE INTO links VALUES('linkedin','LinkedIn','https://www.linkedin.com/in/rishabh-gotawat-294b60330/',1),('github','GitHub','https://github.com/TRGCODES',2),('kaggle','Kaggle','https://www.kaggle.com/rishabhgotawat',3),('leetcode','LeetCode','https://leetcode.com/u/WFDDSZv9uA/',4),('instagram','Instagram','https://www.instagram.com/rishabhgotawat/',5);
