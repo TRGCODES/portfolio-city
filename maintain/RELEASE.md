@@ -11,4 +11,6 @@ The site is a Cloudflare Worker called `rishabh` with static assets and the D1 d
 6. API: read `jwt`, `worker` and `headers` from `deploy`; PUT `/accounts/{account}/workers/scripts/rishabh` as a form. `metadata`: `main_module` index.js, the current `compatibility_date`, `assets` {`jwt`, `config`: {`html_handling`: "auto-trailing-slash", `run_worker_first`: ["/api/*"], `_headers`: headers}}, bindings `ASSETS` (assets) and `DB` (d1), observability on. File `index.js`: the worker text, `application/javascript+module`.
 7. Open the live site, press Enter the city, check the console has no errors. Then delete the Worker `site-uploader` and drop the table `deploy`.
 
+8. The same command also updates the copy at `https://trgcodes.github.io`, which is the address on LinkedIn (LinkedIn cannot open workers.dev). It needs a clone of `TRGCODES/trgcodes.github.io` with push access in the folder beside this one. After a few minutes check that the copy opens, drives and shows the leaderboard, which comes from this Worker. Never rename or delete that repository.
+
 3D models: `node places.mjs` in `scripts/`, then `python3 export.py` in `blender/`.

@@ -25,7 +25,15 @@ const api = {
     await env.DB.prepare('INSERT INTO messages(name,email,message,at) VALUES(?1,?2,?3,?4)').bind(m.name, m.email, m.message, Date.now()).run(); return json({ ok: true, key: await mailKey(env) }); // the page then asks Web3Forms to email a copy, because Cloudflare cannot send mail without a custom domain
   },
 };
+// The same site also lives on GitHub Pages, and only that address may call this API from outside
+const MIRROR = 'https://trgcodes.github.io', cors = r => { const n = new Response(r.body, r); n.headers.set('access-control-allow-origin', MIRROR); n.headers.set('vary', 'Origin'); return n; };
+async function route(req, env, ctx, u, o) { const f = api[req.method + ' ' + u.pathname]; if (!f) return json({ error: 'Not found' }, 404); if (req.method === 'POST' && o && o !== u.origin && o !== MIRROR) return json({ error: 'Not allowed' }, 403); try { return await f(req, env, ctx); } catch (e) { console.error(JSON.stringify({ event: 'api_error', path: u.pathname, error: String(e) })); return json({ error: 'The city server had a problem. Try again in a minute.' }, 500); } }
 export default {
-  async fetch(req, env, ctx) { const u = new URL(req.url); if (!u.pathname.startsWith('/api/')) return env.ASSETS.fetch(req); const f = api[req.method + ' ' + u.pathname]; if (!f) return json({ error: 'Not found' }, 404); const o = req.headers.get('origin'); if (req.method === 'POST' && o && o !== u.origin) return json({ error: 'Not allowed' }, 403); try { return await f(req, env, ctx); } catch (e) { console.error(JSON.stringify({ event: 'api_error', path: u.pathname, error: String(e) })); return json({ error: 'The city server had a problem. Try again in a minute.' }, 500); } },
+  async fetch(req, env, ctx) {
+    const u = new URL(req.url); if (!u.pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
+    const o = req.headers.get('origin');
+    if (req.method === 'OPTIONS') return o === MIRROR ? new Response(null, { status: 204, headers: { 'access-control-allow-origin': MIRROR, 'access-control-allow-methods': 'GET, POST', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400', vary: 'Origin' } }) : new Response(null, { status: 403 });
+    const r = await route(req, env, ctx, u, o); return o === MIRROR ? cors(r) : r;
+  },
   async scheduled(e, env) { await env.DB.prepare('DELETE FROM hits WHERE hour < ?1').bind(Math.floor(Date.now() / 36e5) - 2).run(); },
 };

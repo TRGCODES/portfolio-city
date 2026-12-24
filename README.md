@@ -2,7 +2,7 @@
 
 My portfolio as a robotics city built on a giant circuit board. Drive GESTRO, my gesture rover, between buildings, each one a project of mine, or steer it with your hand through the webcam.
 
-**Live:** https://rishabh.trgcodes.workers.dev
+**Live:** https://trgcodes.github.io (also at https://rishabh.trgcodes.workers.dev)
 
 **Resume:** https://rishabh.trgcodes.workers.dev/resume
 

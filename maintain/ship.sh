@@ -15,3 +15,5 @@ for d, _, fs in os.walk('.'):
 json.dump(m, open('_manifest.json', 'w'))
 P
 git add -A; git commit -qm "Site build"; git push -q origin HEAD:site; git rev-parse HEAD; cd "$ROOT"; git worktree remove --force "$OUT"
+# The copy on GitHub Pages, https://trgcodes.github.io (the address linked on LinkedIn). It needs a clone of TRGCODES/trgcodes.github.io beside this folder
+M="${MIRROR:-$ROOT/../trgcodes.github.io}"; if [ -d "$M/.git" ]; then git -C "$M" pull -q --ff-only; python3 maintain/mirror.py "$M"; git -C "$M" add -A; git -C "$M" commit -qm "$1" || true; git -C "$M" push -q origin HEAD:main; echo "GitHub Pages copy pushed"; else echo "GitHub Pages copy NOT updated: clone TRGCODES/trgcodes.github.io to $M"; fi
