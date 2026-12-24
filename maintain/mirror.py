@@ -8,7 +8,7 @@ for f in os.listdir(OUT):
 shutil.copytree(os.path.join(ROOT, 'dist'), OUT, dirs_exist_ok=True)
 rules = re.search(r'Content-Security-Policy: (.+)', open(os.path.join(OUT, '_headers')).read()).group(1); os.remove(os.path.join(OUT, '_headers'))
 rules = rules.replace("connect-src 'self'", f"connect-src 'self' {HOME}").replace("; frame-ancestors 'none'", '')
-for name, path in (('index.html', '/'), ('resume.html', '/resume')):
+for name, path in (('index.html', '/'), ('resume.html', '/resume'), ('stats.html', '/stats')):
     p = os.path.join(OUT, name); s = open(p).read(); s = s.replace(HOME + '/img/', HERE + '/img/')
     s = re.sub(r'(<meta charset="utf-8">)', r'\1' + f'<meta http-equiv="Content-Security-Policy" content="{rules}"><meta name="referrer" content="strict-origin-when-cross-origin"><meta property="og:url" content="{HERE}{path}">', s, count=1); open(p, 'w').write(s)
 open(os.path.join(OUT, '.nojekyll'), 'w').close()
