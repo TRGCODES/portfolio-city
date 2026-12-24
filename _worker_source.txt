@@ -7,12 +7,28 @@ const RUDE = /f+u+c+k|sh[i1]t|b[i1]tch|c[u]nt|n[i1]gg|f[a4]g+[o0]t|r[a4]p[e3]|p[
 // Web3Forms keys are public by design: they can only send mail to the address they were made for
 let mk; const mailKey = async env => mk ||= (await env.DB.prepare("SELECT value FROM settings WHERE id='mailkey'").first())?.value;
 const COLORS = 6, HELLOS = 6;
-async function who(req) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(new Date().toISOString().slice(0, 10) + (req.headers.get('cf-connecting-ip') || 'local'))); return [...new Uint8Array(b)].slice(0, 12).map(x => x.toString(16).padStart(2, '0')).join(''); }
+const today = () => new Date(Date.now() + 198e5).toISOString().slice(0, 10); // the date in India
+async function who(req) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(today() + (req.headers.get('cf-connecting-ip') || 'local'))); return [...new Uint8Array(b)].slice(0, 12).map(x => x.toString(16).padStart(2, '0')).join(''); }
 async function limited(env, req, kind, max) { const id = kind + ':' + await who(req), hr = Math.floor(Date.now() / 36e5); const r = await env.DB.prepare('INSERT INTO hits(id,hour,n) VALUES(?1,?2,1) ON CONFLICT(id,hour) DO UPDATE SET n=n+1 RETURNING n').bind(id, hr).first(); return r.n > max; }
 async function body(req) { if (+(req.headers.get('content-length') || 0) > 12000) return null; const t = await req.text(); if (t.length > 12000) return null; try { const o = JSON.parse(t); return o && typeof o === 'object' ? o : null; } catch { return null; } }
 const api = {
   async 'GET /api/city'(req, env) { if (memo && Date.now() - memoAt < 5000) return json(memo); const [l, r, s, v] = await env.DB.batch([env.DB.prepare('SELECT id,label,url FROM links ORDER BY pos'), env.DB.prepare('SELECT color,hello FROM robots ORDER BY id DESC LIMIT 60'), env.DB.prepare(TOP), env.DB.prepare("SELECT n FROM counts WHERE id='visits'")]); memo = { links: l.results, robots: r.results, scores: s.results, visits: v.results[0]?.n || 0 }; memoAt = Date.now(); return json(memo); },
-  async 'POST /api/visit'(req, env) { if (await limited(env, req, 'visit', 1)) return json({ ok: true }); await env.DB.prepare("INSERT INTO counts(id,n) VALUES('visits',1) ON CONFLICT(id) DO UPDATE SET n=n+1").run(); return json({ ok: true }); },
+  // One visit per person, page and hour. Only totals per day are kept: no addresses, no names, no cookies
+  async 'POST /api/visit'(req, env) {
+    const b = await body(req) || {}, page = b.page === 'resume' ? 'resume' : 'city', h = String(b.from || '').toLowerCase().slice(0, 100), is = d => h === d || h.endsWith('.' + d);
+    const src = !h ? 'direct' : is('linkedin.com') || is('lnkd.in') || h === 'com.linkedin.android' ? 'linkedin' : is('github.com') ? 'github' : is('instagram.com') ? 'instagram' : /(^|\.)(google|bing|duckduckgo)\./.test(h) ? 'search' : 'other';
+    if (await limited(env, req, 'visit-' + page, 1)) return json({ ok: true });
+    const day = today(), end = Math.floor((Date.parse(day) + 864e5 - 198e5) / 36e5) + 2, add = env.DB.prepare('INSERT INTO visits(day,page,src,n) VALUES(?1,?2,?3,1) ON CONFLICT(day,page,src) DO UPDATE SET n=n+1');
+    const first = await env.DB.prepare('INSERT OR IGNORE INTO hits(id,hour,n) VALUES(?1,?2,1)').bind('day:' + await who(req), end).run();
+    const q = [add.bind(day, page, src)]; if (first.meta.changes) q.push(add.bind(day, 'people', 'all')); if (page === 'city') q.push(env.DB.prepare("INSERT INTO counts(id,n) VALUES('visits',1) ON CONFLICT(id) DO UPDATE SET n=n+1")); await env.DB.batch(q); return json({ ok: true });
+  },
+  // Only for the owner: needs the key kept in the database
+  async 'GET /api/stats'(req, env) {
+    if (await limited(env, req, 'stats', 120)) return json({ error: 'Too many tries. Wait an hour.' }, 429);
+    const k = (await env.DB.prepare("SELECT value FROM settings WHERE id='statskey'").first())?.value, h = async v => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v))), [a, b] = await Promise.all([h(k || crypto.randomUUID()), h(req.headers.get('x-key') || '')]);
+    let d = 0; for (let i = 0; i < 32; i++) d |= a[i] ^ b[i]; if (d) return json({ error: 'This page is private. Open it with your own link.' }, 403);
+    return json({ today: today(), rows: (await env.DB.prepare('SELECT day,page,src,n FROM visits ORDER BY day').all()).results });
+  },
   async 'POST /api/phone'(req, env) { if (await limited(env, req, 'phone', 5)) return json({ error: 'Too many requests. Try again in an hour.' }, 429); const r = await env.DB.prepare("SELECT value FROM settings WHERE id='phone'").first(); return r ? json({ phone: r.value }) : json({ error: 'No number is listed right now.' }, 404); },
   async 'POST /api/robots'(req, env) { const b = await body(req), c = b?.color, h = b?.hello; if (!Number.isInteger(c) || !Number.isInteger(h) || c < 0 || h < 0 || c >= COLORS || h >= HELLOS) return json({ error: 'Pick a colour and a greeting.' }, 400); if (await limited(env, req, 'robot', 3)) return json({ error: 'You have parked enough robots for now.' }, 429); await env.DB.prepare('INSERT INTO robots(color,hello,at) VALUES(?1,?2,?3)').bind(c, h, Date.now()).run(); memoAt = 0; return json({ ok: true }); },
   async 'POST /api/scores'(req, env) { const b = await body(req), name = cleanName(b?.name), ms = b?.ms; if (!name) return json({ error: 'Use a name of 2 to 20 letters or numbers.' }, 400); if (!Number.isInteger(ms) || ms < 9000 || ms > 36e5) return json({ error: 'That time does not look right.' }, 400); if (await limited(env, req, 'score', 10)) return json({ error: 'Too many scores. Try again in an hour.' }, 429); await env.DB.prepare('INSERT INTO scores(tag,ms,at) VALUES(?1,?2,?3)').bind(name, ms, Date.now()).run(); memoAt = 0; const r = await env.DB.prepare(TOP).all(); return json({ scores: r.results }); },
@@ -32,7 +48,7 @@ export default {
   async fetch(req, env, ctx) {
     const u = new URL(req.url); if (!u.pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
     const o = req.headers.get('origin');
-    if (req.method === 'OPTIONS') return o === MIRROR ? new Response(null, { status: 204, headers: { 'access-control-allow-origin': MIRROR, 'access-control-allow-methods': 'GET, POST', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400', vary: 'Origin' } }) : new Response(null, { status: 403 });
+    if (req.method === 'OPTIONS') return o === MIRROR ? new Response(null, { status: 204, headers: { 'access-control-allow-origin': MIRROR, 'access-control-allow-methods': 'GET, POST', 'access-control-allow-headers': 'content-type, x-key', 'access-control-max-age': '86400', vary: 'Origin' } }) : new Response(null, { status: 403 });
     const r = await route(req, env, ctx, u, o); return o === MIRROR ? cors(r) : r;
   },
   async scheduled(e, env) { await env.DB.prepare('DELETE FROM hits WHERE hour < ?1').bind(Math.floor(Date.now() / 36e5) - 2).run(); },
