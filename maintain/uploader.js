@@ -1,7 +1,7 @@
 // Temporary Worker "site-uploader": copies the built files from the repo's `site` branch to Cloudflare. Bind DB (the D1 database). Delete it after each release.
 import { Buffer } from 'node:buffer';
 const REPO = 'https://raw.githubusercontent.com/TRGCODES/portfolio-city/', ACCOUNT = '8d98733bd9bf3fee5ab96f28157c14c2';
-const T = { js: 'application/javascript', css: 'text/css', html: 'text/html', svg: 'image/svg+xml', webp: 'image/webp', jpg: 'image/jpeg', woff2: 'font/woff2', bin: 'application/octet-stream', kit: 'application/octet-stream' };
+const T = { js: 'application/javascript', css: 'text/css', html: 'text/html', svg: 'image/svg+xml', webp: 'image/webp', jpg: 'image/jpeg', woff2: 'font/woff2', bin: 'application/octet-stream', mp4: 'video/mp4', kit: 'application/octet-stream' };
 export default { async fetch(req, env) {
   const put = (k, v) => env.DB.prepare('INSERT OR REPLACE INTO deploy(k,v) VALUES(?1,?2)').bind(k, v).run(), get = async k => (await env.DB.prepare('SELECT v FROM deploy WHERE k=?1').bind(k).first())?.v;
   try {
