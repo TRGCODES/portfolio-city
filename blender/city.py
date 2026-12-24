@@ -42,8 +42,11 @@ def shutterdoor(x,y,z,w,h,m='gold'):
 def lampwall(x,y,z): W.box(.3,.14,.24,'graph',x=x,y=y,z=z,r=.02); W.box(.24,.04,.18,'lamp',x=x,y=y-.03,z=z,r=0,cut=0)
 def crate(x,z,k=.8,y=0,m='crate',ry=0):
     with W.at(x,y,z,ry): W.box(k,k,k,m,r=.03); [W.cbox(k+.03,.08,k+.03,'wood' if m=='crate' else 'dsteel',y=k*q,r=.01,seg=1) for q in(.1,.9)]
-def barrel(x,z,m='blue',y=0): W.lathe(((0,0),(.3,0),(.33,.05),(.31,.28),(.34,.31),(.31,.34),(.31,.6),(.34,.63),(.31,.66),(.33,.92),(.3,.96),(0,.93)),m,x=x,y=y,z=z,n=20)
-def cone(x,z): W.box(.42,.05,.42,'rub',x=x,z=z,r=.01); W.cyl(.16,.5,'red',x=x,y=.05,z=z,r2=.04,n=14,b=0); W.cyl(.12,.1,'white',x=x,y=.24,z=z,r2=.1,n=14,b=0)
+def loose(k,x,z,y=0,ry=0): a,b,c=(W.st[-1]@np.array([x,y,z,1]))[:3]; META.setdefault('props',[]).append([k,round(a,2),round(c,2),round(b,2),round(ry,2)])
+def barrel(x,z,m='blue',y=0):
+    if y==0: return loose('barrel',x,z)
+    W.lathe(((0,0),(.3,0),(.33,.05),(.31,.28),(.34,.31),(.31,.34),(.31,.6),(.34,.63),(.31,.66),(.33,.92),(.3,.96),(0,.93)),m,x=x,y=y,z=z,n=20)
+def cone(x,z): loose('cone',x,z)
 def tree(x,z,k=1):
     with W.at(x,0,z,rnd.random()*6,k=k):
         W.box(1.5,.45,1.5,'cream',r=.08,seg=2); W.box(1.2,.05,1.2,'wood',y=.43,r=0,cut=0); W.tube([(0,.4,0),(.05,1,.03),(-.04,1.6,0)],.09,'wood',7)
@@ -115,10 +118,10 @@ with B('orbit'):
     W.lathe(tuple((3.15*math.cos(t),5.85+3.05*math.sin(t)) for t in [H*i/9 for i in range(10)]),'steel',n=40); [W.tube([(3.2*math.cos(t)*math.sin(a),5.85+3.1*math.sin(t),3.2*math.cos(t)*math.cos(a)) for t in [H*i/9 for i in range(9)]],.05,'dsteel',5) for a in [i*math.pi/4 for i in range(8)]]; W.cbox(1,3.0,.7,'dark',y=7.1,z=2.1,rx=-.72,r=.08); W.ccyl(.42,2.4,'white',y=7.6,z=2.2,rx=1.0,n=24,b=.05); W.ccyl(.34,.1,'glass',y=8.27,z=3.23,rx=1.0,n=24)
     for i in range(10): a=i*2*math.pi/10; window(math.sin(a)*3.42,3.2,math.cos(a)*3.42,.8,1.3,ry=a,mull=0)
     sign('Orbital Guardian',0,1.35,6.35,6.2,.86); W.box(6.6,1.05,.2,'graph',y=.85,z=6.2,r=.04)
-with B('voice'):
+with B('city'):
     plinth(15,11); W.box(4.6,9.4,4.6,'graph',x=-4,y=.5,z=-1,r=.14,seg=3); W.box(4.8,.3,4.8,'gold',x=-4,y=9.9,z=-1,r=.06); [W.box(4.68,.06,4.68,'dsteel',x=-4,y=1.6+i*1.25,z=-1,r=0) for i in range(3)]; [window(-5.3+j*1.3,2.2+i*1.25,1.32,.8,.8,lit=(i+j)%2==0,frame='gold',mull=0) for i in range(2) for j in range(3)]; ac(-4.6,10.2,-1.6,.8); W.cyl(.04,2.4,'alu',x=-2.6,y=10.2,z=.6,n=6,b=0); W.cbox(3,1.9,.1,'dark',x=-4,y=5.45,z=1.33,r=.06)
     W.lathe(((2.7,.5),(2.7,.9),(2.6,1),(2.6,8),(2.45,8.9),(1.9,9.8),(1,10.45),(0,10.7)),'white',x=4,z=-1,n=40); [W.lathe(((2.62,0),(2.7,.05),(2.62,.1)),'red' if i==1 else 'gold',x=4,y=2.2+i*2.6,z=-1,n=40) for i in range(3)]; [window(4+math.sin(a)*2.55,3.4,-1+math.cos(a)*2.55,.6,1.1,ry=a,mull=0) for a in(-1.1,-.55,0,.55,1.1)]
-    W.ccyl(.62,4,'alu',y=6.6,z=-1,rz=H,n=24,b=.05); [W.ccyl(.72,.16,'gold',x=q,y=6.6,z=-1,rz=H,n=24) for q in(-1.6,0,1.6)]; sign('ARIA and NEXUS',0,1.45,4.6,7,.95); W.box(7.4,1.2,.2,'graph',y=.88,z=4.46,r=.04)
+    W.ccyl(.62,4,'alu',y=6.6,z=-1,rz=H,n=24,b=.05); [W.ccyl(.72,.16,'gold',x=q,y=6.6,z=-1,rz=H,n=24) for q in(-1.6,0,1.6)]; sign('Portfolio City',0,1.45,4.6,7,.95); W.box(7.4,1.2,.2,'graph',y=.88,z=4.46,r=.04)
 with B('experience'):
     plinth(11,11)
     for i in range(6):
@@ -303,12 +306,12 @@ for q in(-1.8,1.8):
     for z0,z1 in((31,16),(16,-21)): W.tube([(E_-26+q,8.9 if j in(0,6) else 8.9-1.5*(1-((j-3)/3)**2),z0+(z1-z0)*j/6) for j in range(7)],.045,'dark',5)
 for r in range(2): [solar(E_-20+i*4.6,.35,-9+0*r-24.4+r*2.2-0,0,3) if False else None for i in range(1)]
 with W.at(E_,.0,-20): # robot factory line
-    W.box(38,.16,11,'yard',r=.06,cut=2); conveyor(0,-2.4,34,0,.16); [W.cyl(.72,.6,'graph',x=x,y=.16,z=0,n=28,b=.05) for x in(-12,-6,0,6,12)]; [W.box(.4,7,.4,'white',x=x,y=.1,z=z,r=.05) for x in(-18.4,-6.2,6.2,18.4) for z in(-5,5)]; [W.box(.3,.5,10.4,'red',x=x,y=6.9,r=.05) for x in(-18.4,-6.2,6.2,18.4)]; [W.box(37.2,.4,.3,'white',y=7,z=z,r=.05) for z in(-5,0,5)]; [W.box(3,.12,.5,'lamp',x=x,y=6.8,z=-2.4,r=.02) for x in(-15,-9,-3,3,9,15)]
-    [W.box(11.6,.1,1.5,'glass',x=x,y=7.42,z=z,r=.02,cut=0) for x in(-12.3,0,12.3) for z in(-3.4,-1.2,1.2,3.4)]; bench_electronics(-15.4,3.6,math.pi,.16); bench_electronics(3,3.6,math.pi,.16); [rack(-9.8+i*1.2,3.8,math.pi,.16) for i in range(3)]; [crate(9+i*1.1,3.8,.9,.16,'crateb' if i%2 else 'crate') for i in range(4)]; W.box(9,1.3,.25,'graph',y=7.4,z=5.1,r=.05); sign('Robot factory',0,8.05,5.25,8,1.05)
+    W.box(38,.16,11,'yard',r=.06,cut=2); conveyor(0,-2.4,34,0,.16); [W.cyl(.72,.6,'graph',x=x,y=.16,z=0,n=28,b=.05) for x in(-12,-6,0,6)]; [W.box(.4,7,.4,'white',x=x,y=.1,z=z,r=.05) for x in(-18.4,-6.2,6.2,18.4) for z in(-5,5)]; [W.box(.3,.5,10.4,'red',x=x,y=6.9,r=.05) for x in(-18.4,-6.2,6.2,18.4)]; [W.box(37.2,.4,.3,'white',y=7,z=z,r=.05) for z in(-5,0,5)]; [W.box(3,.12,.5,'lamp',x=x,y=6.8,z=-2.4,r=.02) for x in(-15,-9,-3,3,9,15)]
+    [W.box(11.6,.1,1.5,'glass',x=x,y=7.42,z=z,r=.02,cut=0) for x in(-12.3,0,12.3) for z in(-3.4,-1.2,1.2,3.4)]; bench_electronics(-15.4,3.6,math.pi,.16); bench_electronics(3,3.6,math.pi,.16); [rack(-9.8+i*1.2,3.8,math.pi,.16) for i in range(3)]; W.box(9.6,1.3,.25,'graph',y=7.4,z=5.1,r=.05); sign('GESTRO and ARROW factory',0,8.05,5.25,8.6,1.05); W.cyl(1.9,.35,'graph',x=15.6,y=.16,z=1.6,n=36,b=.06); W.lathe(((1.91,.2),(1.95,.24),(1.91,.28)),'gold',x=15.6,y=.16,z=1.6,n=36); W.cyl(1.9,.35,'graph',x=11,y=.16,z=1.6,n=36,b=.06); W.lathe(((1.91,.2),(1.95,.24),(1.91,.28)),'gold',x=11,y=.16,z=1.6,n=36)
     W.box(2.2,1.1,2.2,'dsteel',x=-17.3,y=.16,z=-2.4,r=.06); W.box(2.4,3.4,2.4,'red',x=-17.4,y=.9,z=-2.4,r=.12,seg=2); W.box(1.6,1.6,.1,'dark',x=-17.4,y=1.6,z=-1.18,r=.02)
-META['line']=[E_,-22.4,34,1.24]; [arm(E_+x,-20,math.pi,'weld' if i%2==0 else 'pick',.86) for i,x in enumerate((-12,-6,0,6,12))]; worker(E_-15.4,-17.8,0,'type',.16); worker(E_+3,-17.8,0,'type',.16); worker(E_-3.4,-18,2.6,'inspect',.16); worker(E_+9.5,-17.9,0,'think',.16)
+META['line']=[E_,-22.4,34,1.24]; [arm(E_+x,-20,math.pi,'weld' if i%2==0 else 'pick',.86) for i,x in enumerate((-12,-6,0,6))]; worker(E_-15.4,-17.8,0,'type',.16); worker(E_+3,-17.8,0,'type',.16); worker(E_-3.4,-18,2.6,'inspect',.16); worker(E_+7.4,-17.4,1.2,'think',.16)
 [worker(E_+14.4+i*1.5,-13+.6*(i%2),0,'dance') for i in range(3)]; worker(E_-11,27.6,0,'inspect'); worker(E_+1.6,28.4,.6,'hammer'); worker(0,0,0,'walk',path=[[E_-10.4,-7],[E_-10.4,19]]); worker(0,0,0,'carry',path=[[E_+12,-6],[E_+12,20]])
-solid(E_,-22.4,36,2.2); [solid(E_+x,-20,1.8,1.8) for x in(-12,-6,0,6,12)]; solid(E_-1,-16.3,36,2.4)
+solid(E_,-22.4,36,2.2); [solid(E_+x,-20,1.8,1.8) for x in(-12,-6,0,6)]; solid(E_+13.3,-18.4,8.4,3.6); solid(E_-1,-16.3,36,2.4)
 [solar(E_-19+i*4.4,.1,-32+0,0,3) if False else None for i in range(8)]
 META['dogs'].append({'path':[[E_-21,-9],[E_-21,22]]})
 # ---------- playground and stunt board ----------
@@ -362,6 +365,16 @@ solid(X_+29.6,-13,.6,8.2); worker(X_-26,14,1.2,'wave'); worker(X_+17,16,-2.6,'ta
 for x,z in((-27,34),(-6,35),(8,35.5),(28.5,35),(-29,-22),(-29,12),(28.5,-24)): tree(X_+x,z if z>0 else z,1.05); solid(X_+x,z,1.4,1.4)
 for x,z in((-29,-23),(29,-23.5),(29.5,34),(-20,-10.5),(-8,34.8),(4,35)): tree(E_+x,z,1.05); solid(E_+x,z,1.4,1.4)
 for c_ in(E_,X_): [lamp(c_+q,z,0 if z<0 else math.pi) for q in(-14,14) for z in((-8.6,20.6) if c_>0 else(12.6,))]
+# ---------- loose objects ----------
+def pyramid(cx,cz,n):
+    for lv in range(n):
+        for i in range(n-lv): loose('box',cx+(i-(n-lv-1)/2)*.82,cz,lv*.63)
+def pins(cx,cz,d): [loose('barrel',cx+d*r*.78,cz+(c-r/2)*.86) for r in range(4) for c in range(r+1)]
+pyramid(-99,-1.4,4); pyramid(-120,-1.6,4); pins(-110,-1.8,-1); [loose('cone',-86+i*-2.6,12.6) for i in range(4)]; [loose('ball',x,z) for x,z in((-97.5,13.4),(-124,12.6),(-16,38.9),(11.5,55))]
+[loose('cone',E_+15,-1+i*3.4) for i in range(5)]; pyramid(E_-6,-11.6,4); pins(E_+24,18,1)
+[loose('cone',x,z) for x,z in((3.4,43),(-3.4,43),(3.4,47.5),(-3.4,47.5))]; pyramid(-7.4,30-3.4,3); pyramid(8,-37,3); [loose('box',9.4+i*.9,33+2.9) for i in range(2)]; pins(-28,-14.6,1) if False else None
+for x in(-18.4,-6.2,6.2,18.4): [solid(E_+x,-20+z,.5,.5) for z in(-5,5)]
+[solid(-14,42.2+i*9.6,2.7,.8) for i in range(2)]; [solid(X_+4+s*5,36.6,.5,.9) for s in(-1,1)]; solid(X_-3.7,-9.5,1.6,1.6); solid(X_+3.7,-11.5,1.6,1.6)
 # monorail: loop of beam on pylons
 TR=[]; R0=7; xa,xb,za,zb=-51.6,51.6,-66,38.4
 def arc(cx,cz,a0): return [(cx+R0*math.cos(a0+i*H/8),cz+R0*math.sin(a0+i*H/8)) for i in range(9)]

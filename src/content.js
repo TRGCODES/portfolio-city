@@ -42,12 +42,12 @@ export const projects = [
     facts: [['7', 'normalised tables'], ['5', 'triggers that keep stock correct'], ['4', 'role dashboards']],
     stack: ['MySQL', 'Node.js', 'Express', 'JavaScript', 'Bootstrap'],
     role: 'Team of two, database course project', repo: 'https://github.com/TRGCODES/OmniStock-Inventory-Management', demo: 'trigger' },
-  { id: 'voice', ref: 'U6', name: 'ARIA and NEXUS', tag: 'Voice AI assistants',
-    short: 'Two assistants inspired by the ones in Iron Man: ARIA lives on a phone, NEXUS on a desktop.',
-    what: 'ARIA listens through Whisper speech recognition, answers with Llama 3.3 and remembers past conversations in Firebase. NEXUS is the desktop version. Its second release adds a wake word, speaker verification and Spotify control, and is still in progress.',
-    facts: [['Whisper', 'turns speech into text'], ['Llama 3.3', 'writes the reply'], ['Firebase', 'holds the memory']],
-    stack: ['Python', 'Flask', 'Groq', 'Whisper', 'Llama 3.3', 'Firebase', 'Cloudflare Tunnel'],
-    role: 'Personal project', demo: 'ask' },
+  { id: 'city', ref: 'U6', name: 'Portfolio City', tag: 'The 3D city you are driving through',
+    short: 'This website: a driveable robotics city with its own physics, live circuits and hand control.',
+    what: 'Every building and robot here is modelled by a Python script in Blender, then drawn in the browser with Three.js. The rover has its own physics for grip, drifting, jumps and the loop, objects can be knocked over, and a webcam can replace the keyboard.',
+    facts: [['120', 'physics steps every second'], ['1.4 MB', 'for every 3D model in the city'], ['3', 'linked circuit boards']],
+    stack: ['Three.js', 'JavaScript', 'Blender', 'Python', 'MediaPipe', 'Cloudflare Workers', 'D1'],
+    role: 'Personal project', repo: 'https://github.com/TRGCODES/portfolio-city' },
 ];
 export const workshop = [
   ['Robot kinematics simulator', 'Forward and inverse kinematics for a two-wheel robot and a two-joint arm, in Python and Pygame. Team of five.'],
@@ -79,7 +79,7 @@ export const places = [
   { id: 'net', x: -20, z: -7, pad: [-20, 4], w: 15, d: 13 },
   { id: 'omni', x: 20, z: -7, pad: [20, 4], w: 16, d: 12 },
   { id: 'orbit', x: -20, z: -33, pad: [-20, -22], w: 13, d: 13 },
-  { id: 'voice', x: 20, z: -33, pad: [20, -22], w: 15, d: 11 },
+  { id: 'city', x: 20, z: -33, pad: [20, -22], w: 15, d: 11 },
   { id: 'experience', ref: 'Q1', name: 'Experience tower', x: 0, z: -58, pad: [0, -48], w: 11, d: 11 },
   { id: 'skills', ref: 'RN1', name: 'Skills yard', x: -27, z: -58, pad: [-27, -48], w: 25, d: 12 },
   { id: 'certs', ref: 'J1', name: 'Certificate hall', x: 27, z: -58, pad: [27, -48], w: 19, d: 9 },
@@ -88,3 +88,14 @@ export const places = [
   { id: 'power', ref: 'PS1', name: 'Power and industry', x: 110, z: 6, pad: [110, 18], w: 15, d: 15, far: 1 },
   { id: 'play', ref: 'S1', name: 'Playground and stunts', x: -105, z: 27, pad: [-106, 14], w: 50, d: 11, far: 1 },
 ].map(p => { const q = projects.find(r => r.id === p.id); return { ...p, ref: p.ref || q.ref, name: p.name || q.name, tag: q?.tag }; });
+// Flying billboards: kicker, headline, line below. Only facts from the lists above
+export const billboards = [
+  { x: -9.6, z: 22, k: 'Leadership', t: 'President, IUCEE Student Chapter', d: 'RV University, 2026\u201327' },
+  { x: 9.8, z: -4, k: 'GESTRO', t: 'Tilt a glove, drive a rover', d: 'ESP32, ESP-NOW and 3D printing' },
+  { x: -9.8, z: -12, k: 'NetSentinel', t: '98.3% F1 score', d: 'on 88,172 simulated connections' },
+  { x: 9.8, z: -30, k: 'Certified', t: 'Intermediate Machine Learning', d: 'Kaggle, December 2026' },
+  { x: -9.8, z: -38, k: 'Orbital Guardian', t: '25,200 satellite pairs screened', d: '96.1% accuracy on held-out pairs' },
+  { x: 30, z: 0.4, k: 'Studying now', t: 'Oracle AI Foundations', d: 'after Intro and Intermediate ML' },
+  { x: -101, z: 17.5, k: 'ARROW Lite', t: 'Finds people, drives itself home', d: 'YOLOv8 and A*, team of four' },
+  { x: 100.4, z: -6.5, k: 'B.Tech, AI and ML', t: 'RV University, Bengaluru', d: 'Minor in Robotics and Automation' },
+];

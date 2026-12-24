@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-export const C = { gold: '#d9a441', silk: '#f3f0e2' };
+export const C = { gold: '#f0b042', silk: '#f5f3ff' };
 export function box(p, w, h, d, m, x = 0, y = 0, z = 0) { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y + h / 2, z); return add(p, o); }
 export function cyl(p, r, h, m, x = 0, y = 0, z = 0, r2 = r, seg = 24) { const o = new THREE.Mesh(new THREE.CylinderGeometry(r2, r, h, seg), m); o.position.set(x, y + h / 2, z); return add(p, o); }
 export function add(p, o) { o.receiveShadow = true; p.add(o); return o; }

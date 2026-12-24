@@ -59,6 +59,17 @@ def robots():
         for a in(0,2.09,4.19): d.tube([(2*math.cos(a),.75,2*math.sin(a)),(0,2.1,0)],.035,'alu',6)
         d.cyl(.16,.3,'red',y=2,n=14); d.cyl(.4,.3,'graph',y=-.4,n=18)
     d.box(.5,1.3,.5,'dsteel',y=-1.6,r=.08); d.cyl(.5,.3,'graph',y=-1.8,n=20)
+    # ---- ARROW Lite, in the four steps the factory builds it: chassis, wheels, electronics, sensors
+    r=R['aw1']=Part(); r.box(1.5,.12,2.2,'dark',y=.42,r=.05,seg=2); [r.box(.09,.34,2.2,'dark',x=s*.72,y=.44,r=.03) for s in(-1,1)]; [r.box(1.5,.34,.09,'dark',y=.44,z=s*1.06,r=.03) for s in(-1,1)]; r.box(.5,.05,.12,'red',y=.6,z=1.12,r=.01)
+    r=R['aw2']=Part()
+    for s in(-1,1):
+        for z in(-.68,.68): r.ccyl(.4,.26,'rub',x=s*.95,y=.4,z=z,rz=H,n=26,b=.05); r.ccyl(.25,.28,'line',x=s*.95,y=.4,z=z,rz=H,n=18); r.ccyl(.07,.32,'white',x=s*.95,y=.4,z=z,rz=H,n=10); r.box(.3,.22,.5,'line',x=s*.62,y=.3,z=z,r=.03)
+    r=R['aw3']=Part(); [r.box(.42,.09,.32,'white',x=x,y=.55,z=z,r=.01) for x in(-.35,.35) for z in(-.75,-.35,.05)]; r.box(.34,.07,.62,'dark',x=-.35,y=.64,z=-.4,r=.01); r.box(.2,.05,.2,'steel',x=-.35,y=.71,z=-.52,r=.01); r.box(.34,.2,.7,'blue',x=.38,y=.55,z=.62,r=.04); r.box(.3,.06,.3,'red',x=.35,y=.64,z=-.5,r=.01); [r.tube([(-.3,.7,-.2+i*.1),(0,.95+i*.03,-.1+i*.08),(.32,.68,-.45+i*.12)],.017,c,5) for i,c in enumerate(('red','gold','gled','white'))]
+    r=R['aw4']=Part(); r.box(.9,.36,.08,'blue',y=.72,z=1.05,r=.02); [r.ccyl(.15,.16,'alu',x=s*.24,y=.9,z=1.13,rx=H,n=20) for s in(-1,1)]; [r.ccyl(.11,.02,'dark',x=s*.24,y=.9,z=1.22,rx=H,n=16,b=0) for s in(-1,1)]; r.box(.12,.75,.12,'dark',y=.55,z=.35,r=.02); r.box(.42,.5,.12,'dark',y=1.25,z=.38,r=.03); r.ccyl(.1,.1,'steel',y=1.55,z=.47,rx=H,n=16); r.ccyl(.05,.12,'scr',y=1.55,z=.48,rx=H,n=12,b=0); r.box(.34,.08,.34,'cream',x=-.4,y=.72,z=.55,r=.02); [r.box(.5,.05,.04,'lamp',x=s*.42,y=.66,z=1.1,r=0,cut=0) for s in(-1,1)]
+    # ---- loose objects the rover can hit
+    c=R['cone']=Part(); c.box(.42,.05,.42,'rub',r=.01); c.cyl(.16,.5,'redd',y=.05,r2=.04,n=16,b=0); c.cyl(.128,.1,'white',y=.22,r2=.1,n=16,b=0)
+    c=R['barrel']=Part(); c.lathe(((0,0),(.3,0),(.33,.05),(.31,.28),(.34,.31),(.31,.34),(.31,.6),(.34,.63),(.31,.66),(.33,.92),(.3,.96),(0,.93)),'red',n=22); c.lathe(((.312,.4),(.316,.42),(.316,.52),(.312,.54)),'white',n=22)
+    c=R['ball']=Part(); [c.put(g_lathe(tuple((.7*math.sin(t),.7-.7*math.cos(t)) for t in [math.pi*j/12 for j in range(a,b+1)]),24),m) for a,b,m in((0,3,'red'),(3,5,'white'),(5,7,'red'),(7,9,'white'),(9,12,'red'))]
     # ---- power board and playground moving pieces
     r=R['rotor']=Part(); r.lathe(((0,.7),(.22,.5),(.34,.1),(.34,-.2),(0,-.2)),'white',rx=H,n=20)
     for i in range(3):

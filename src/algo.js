@@ -35,11 +35,13 @@ export function traffic(rnd, attack) { const u = (a, b) => a + rnd() * (b - a), 
   if (!attack) return (k ? [u(1, 26), u(0, 26), 1 + (rnd() * 4 | 0), u(1, 60)] : [u(20, 80), u(8, 58), 1 + (rnd() * 7 | 0), u(.4, 12)]).map(v => +v.toFixed(1));
   return (k === 0 ? [u(40, 160), u(42, 99), 1 + (rnd() * 2 | 0), u(0, 4)] : k === 1 ? [u(10, 50), u(30, 95), 5 + (rnd() * 40 | 0), u(0, 2)] : [u(8, 30), u(24, 70), 1, u(.2, 4)]).map(v => +v.toFixed(1)); }
 // Hand landmarks -> drive command. Open palm works like a joystick, fist stops, pinch opens.
-export function readHand(l, o = { x: .5, y: .56 }) { // o is where the palm rests
-  const d = (a, b) => Math.hypot(l[a].x - l[b].x, l[a].y - l[b].y, (l[a].z || 0) - (l[b].z || 0)), palm = d(0, 9) || 1e-6;
-  const fingers = [d(4, 17) / d(2, 17) - .75, ...[[8, 5], [12, 9], [16, 13], [20, 17]].map(([t, m]) => (d(t, 0) / d(m, 0) - 1.05) / .75)].map((v, i) => Math.max(0, Math.min(1, i ? v : v * 1.6)));
-  const open = fingers.slice(1).filter(v => v > .45).length, curled = fingers.slice(1).filter(v => v < .3).length, pinch = d(4, 8) / palm < .28 && fingers[2] > .4;
-  const cx = 1 - (l[0].x + l[5].x + l[17].x) / 3, cy = (l[0].y + l[5].y + l[17].y) / 3, dz = (v, z) => Math.abs(v) < z ? 0 : Math.sign(v) * (Math.abs(v) - z);
-  const pose = pinch ? 'pinch' : curled >= 4 ? 'fist' : open >= 3 ? 'palm' : 'other';
-  return { pose, fingers, cx, cy, steer: Math.max(-1, Math.min(1, dz(cx - o.x, .045) / .2)), throttle: Math.max(-1, Math.min(1, dz(o.y - cy, .04) / .13)) };
+// One hand from 21 points: fingers up (0 to 5), lean of the hand in the mirrored picture (right is positive) and which side faces the camera
+export function readHand(l) {
+  const d = (a, b) => Math.hypot(l[a].x - l[b].x, (l[a].y - l[b].y) * .75, l[a].z - l[b].z || 0), bend = (a, b, c) => { const u = [l[a].x - l[b].x, (l[a].y - l[b].y) * .75, l[a].z - l[b].z || 0], v = [l[c].x - l[b].x, (l[c].y - l[b].y) * .75, l[c].z - l[b].z || 0]; return (u[0] * v[0] + u[1] * v[1] + u[2] * v[2]) / (Math.hypot(...u) * Math.hypot(...v) || 1e-6); }; // -1 is a straight joint
+  const palm = d(0, 9) || 1e-6, fingers = [[8, 6, 5], [12, 10, 9], [16, 14, 13], [20, 18, 17]].map(([t, m, b]) => Math.max(0, Math.min(1, (d(t, 0) / d(m, 0) - .92) / .3 * .6 + Math.max(0, -bend(b, m, t)) * .4)));
+  fingers.unshift(Math.max(0, Math.min(1, (d(4, 9) / palm - .5) / .42 * .7 + Math.max(0, -bend(2, 3, 4) - .5) * .6))); const count = fingers.filter((v, i) => v > (i ? .5 : .62)).length;
+  const ax = l[5].x - l[0].x, ay = (l[5].y - l[0].y) * .75, bx = l[17].x - l[0].x, by = (l[17].y - l[0].y) * .75, facing = (ax * by - ay * bx) / (Math.hypot(ax, ay) * Math.hypot(bx, by) || 1e-6) * 1.6;
+  const mx = (l[9].x + l[13].x) / 2, my = (l[9].y + l[13].y) / 2; return { fingers, count, facing: Math.max(-1, Math.min(1, facing)), angle: Math.atan2(l[0].x - mx, (l[0].y - my) * .75) };
 }
+// One euro filter: still hands give a steady value, fast hands are followed at once
+export function euro(min = 1.3, beta = 7) { let v = null, s = 0; const k = (f, dt) => 1 / (1 + 1 / (2 * Math.PI * f * dt)); return (x, dt) => { if (v === null || dt > .19) { s = 0; return v = x; } s += ((x - v) / dt - s) * k(1, dt); return v += (x - v) * k(min + beta * Math.abs(s), dt); }; }
