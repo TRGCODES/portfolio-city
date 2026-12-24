@@ -61,7 +61,7 @@ def g_poly(pts,d,r,seg):
 def g_tube(path,r,n):
     path=[Vector(p) for p in path]; bm=bmesh.new(); rings=[]
     for i,p in enumerate(path):
-        t=(path[min(i+1,len(path)-1)]-path[max(i-1,0)]).normalized(); u=t.cross(Vector((0,1,0)) if abs(t.y)<.9 else Vector((1,0,0))).normalized(); w=t.cross(u); rings.append([bm.verts.new(p+(u*math.cos(a)+w*math.sin(a))*r) for a in [k*2*math.pi/n for k in range(n)]])
+        t=(path[min(i+1,len(path)-1)]-path[max(i-1,0)]).normalized(); u=(t.cross(Vector((0,1,0)) if abs(t.y)<.9 else Vector((1,0,0))) if i==0 else u-t*u.dot(t)).normalized(); w=t.cross(u); rings.append([bm.verts.new(p+(u*math.cos(a)+w*math.sin(a))*r) for a in [k*2*math.pi/n for k in range(n)]])
     for A,B in zip(rings,rings[1:]):
         for i in range(n): bm.faces.new([A[i],A[(i+1)%n],B[(i+1)%n],B[i]])
     bm.faces.new(rings[0][::-1]); bm.faces.new(rings[-1]); bmesh.ops.recalc_face_normals(bm,faces=bm.faces[:]); return _finish(bm,.9)

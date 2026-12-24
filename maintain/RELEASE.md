@@ -1,0 +1,13 @@
+# Releasing the site
+
+The site is a Cloudflare Worker called `rishabh` with static assets and the D1 database `portfolio-city` (`ef9c4b32-007c-4c54-9cec-d22df8e0099c`). With a logged-in `wrangler`, `npm run build && npx wrangler deploy` is all it takes. Without one, these steps do the same through the Cloudflare API.
+
+1. `bash maintain/ship.sh "What changed"` prints a commit SHA.
+2. `CREATE TABLE IF NOT EXISTS deploy(k TEXT PRIMARY KEY, v TEXT)` in D1. Create the Worker `site-uploader` from `maintain/uploader.js` (module, compatibility date 2026-12-01, flag `nodejs_compat`, D1 binding `DB`), and turn on its workers.dev address. Wait 15 seconds.
+3. Open `https://site-uploader.trgcodes.workers.dev/?m=<SHA>` and expect `manifest ok`.
+4. API: read `manifest` from `deploy`; POST `/accounts/{account}/workers/scripts/rishabh/assets-upload-session` with `{manifest}`; delete the `jwt` row; store the row `job` = `{"jwt", "buckets", "files": {hash: path}}`, where `files` covers every hash in `buckets`.
+5. Open `https://site-uploader.trgcodes.workers.dev/?u=<any new number>` and expect `ok N buckets, final true`.
+6. API: read `jwt`, `worker` and `headers` from `deploy`; PUT `/accounts/{account}/workers/scripts/rishabh` as a form. `metadata`: `main_module` index.js, the current `compatibility_date`, `assets` {`jwt`, `config`: {`html_handling`: "auto-trailing-slash", `run_worker_first`: ["/api/*"], `_headers`: headers}}, bindings `ASSETS` (assets) and `DB` (d1), observability on. File `index.js`: the worker text, `application/javascript+module`.
+7. Open the live site, press Enter the city, check the console has no errors. Then delete the Worker `site-uploader` and drop the table `deploy`.
+
+3D models: `node places.mjs` in `scripts/`, then `python3 export.py` in `blender/`.

@@ -24,11 +24,24 @@ export function cityMaterial(tinted = false, solid = false) { // solid: never fa
       .replace('#include <aomap_fragment>', 'float shade=vK.a*1.028;reflectedLight.indirectDiffuse*=shade;reflectedLight.indirectSpecular*=mix(.45,1.,shade);reflectedLight.directDiffuse*=mix(.62,1.,shade);');
   }; m.customProgramCacheKey = () => 'city' + tinted + solid; return m;
 }
+// A lighter copy for things far away: nearby corners that face the same way and share a colour become one. It reuses the same vertices, only the triangle list is new
+const lightCache = new Map();
+export function lighter(g, cell) {
+  const id = g.uuid + cell; if (lightCache.has(id)) return lightCache.get(id);
+  const P = g.attributes.position.array, N = g.attributes.normal, K = g.attributes.kc.array, I = g.index.array, V = P.length / 3, rep = new Uint32Array(V), seen = new Map();
+  for (let i = 0; i < V; i++) { const x = N.getX(i), y = N.getY(i), z = N.getZ(i), ax = Math.abs(x), ay = Math.abs(y), az = Math.abs(z), f = ax > ay && ax > az ? (x > 0 ? 0 : 1) : ay > az ? (y > 0 ? 2 : 3) : z > 0 ? 4 : 5, k = ((((Math.round(P[i * 3] / cell) + 4096) * 8192 + Math.round(P[i * 3 + 1] / cell) + 4096) * 8192 + Math.round(P[i * 3 + 2] / cell) + 4096) * 8 + f) * 512 + (K[i * 4] >> 5) * 64 + (K[i * 4 + 1] >> 5) * 8 + (K[i * 4 + 2] >> 5), o = seen.get(k); if (o === undefined) { seen.set(k, i); rep[i] = i; } else rep[i] = o; }
+  const out = []; for (let i = 0; i < I.length; i += 3) { const a = rep[I[i]], b = rep[I[i + 1]], c = rep[I[i + 2]]; if (a !== b && b !== c && a !== c) out.push(a, b, c); }
+  const q = new THREE.BufferGeometry(); for (const n in g.attributes) q.setAttribute(n, g.attributes[n]); q.setIndex(new THREE.BufferAttribute(I instanceof Uint32Array ? new Uint32Array(out) : new Uint16Array(out), 1)); q.boundingSphere = g.boundingSphere; lightCache.set(id, q); return q;
+}
+export const eye = { x: 0, y: 0, z: 0, near: 30 }; // where the camera is, and how far full detail reaches
 // Many copies of one part in a single draw call
 export class Crowd {
-  constructor(scene, geo, mat, max, tinted) { this.m = new THREE.InstancedMesh(tinted ? geo.clone() : geo, mat, max); this.m.frustumCulled = false; this.m.receiveShadow = true; this.m.count = 0; this.n = 0; this.max = max; if (tinted) { this.t = new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3); this.m.geometry.setAttribute('tint', this.t); } scene.add(this.m); }
-  add(mx, c) { if (this.n >= this.max) return; mx.toArray(this.m.instanceMatrix.array, this.n * 16); if (this.t) { this.t.array[this.n * 3] = c.r; this.t.array[this.n * 3 + 1] = c.g; this.t.array[this.n * 3 + 2] = c.b; } this.n++; }
-  flush() { this.m.count = this.n; this.m.visible = this.n > 0; if (this.n) { this.m.instanceMatrix.needsUpdate = true; if (this.t) this.t.needsUpdate = true; } this.n = 0; }
+  constructor(scene, geo, mat, max, tinted) {
+    const make = g => { const o = { m: new THREE.InstancedMesh(tinted ? g.clone() : g, mat, max), n: 0 }; o.m.frustumCulled = false; o.m.receiveShadow = true; o.m.count = 0; if (tinted) { o.t = new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3); o.m.geometry.setAttribute('tint', o.t); } scene.add(o.m); return o; };
+    this.max = max; this.hi = make(geo); const low = geo.attributes.kc && geo.index.count > 600 ? lighter(geo, .07) : null; this.lo = low && low.index.count < geo.index.count * .7 ? make(low) : null; this.m = this.hi.m;
+  }
+  add(mx, c) { const e = mx.elements, o = this.lo && Math.hypot(e[12] - eye.x, e[13] - eye.y, e[14] - eye.z) > eye.near ? this.lo : this.hi; if (o.n >= this.max) return; mx.toArray(o.m.instanceMatrix.array, o.n * 16); if (o.t) { o.t.array[o.n * 3] = c.r; o.t.array[o.n * 3 + 1] = c.g; o.t.array[o.n * 3 + 2] = c.b; } o.n++; }
+  flush() { for (const o of [this.hi, this.lo]) { if (!o) continue; o.m.count = o.n; o.m.visible = o.n > 0; if (o.n) { o.m.instanceMatrix.needsUpdate = true; if (o.t) o.t.needsUpdate = true; } o.n = 0; } }
 }
 // Current running through the copper traces: comets along every trace, a wake around the rover and the pulse ring
 export function liveBoard(m, flow) { m.onBeforeCompile = s => { Object.assign(s.uniforms, live, { uFlow: { value: flow } }); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vG;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvG=position.xz;');
