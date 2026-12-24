@@ -30,7 +30,7 @@ const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta n
 <section><h2>Certificates</h2>${certs.map(x => `<a class="ct" href="${x.url}"><i>${ICON.kaggle}</i><span><b>${x.t}</b>${x.by}, ${x.d}</span></a>`).join('')}<p class="s">Studying now: ${studying}</p></section>
 <section class="loc"><h2>Based in</h2><p>${me.place}</p></section>
 </aside></main><script src="/resume.js"></script></body></html>`;
-fs.writeFileSync('public/resume.html', html); fs.writeFileSync('public/resume.js', "document.getElementById('p').onclick=()=>print();");
+fs.writeFileSync('public/resume.html', html); fs.copyFileSync('scripts/resume-page.js', 'public/resume.js');
 for (const [a, b] of [['anybody', 'anybody-latin-standard-normal'], ['instrument-sans', 'instrument-sans-latin-wght-normal']]) { fs.mkdirSync('public/fonts', { recursive: true }); fs.copyFileSync(`node_modules/@fontsource-variable/${a}/files/${b}.woff2`, `public/fonts/${a}.woff2`); }
 fs.writeFileSync('public/resume.css', `@font-face{font-family:A;src:url(/fonts/anybody.woff2);font-weight:100 900;font-stretch:50% 150%}@font-face{font-family:I;src:url(/fonts/instrument-sans.woff2);font-weight:400 700}
 *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}html{background:#eef0f8}body{margin:0;color:#1a1f3d;font:400 16.5px/1.55 I,sans-serif}h1,h2,h3,.fx b{font-family:A,sans-serif;margin:0;line-height:1.1}p{margin:0 0 8px;overflow-wrap:anywhere}a{color:#22389c;text-underline-offset:3px}svg{display:block}
