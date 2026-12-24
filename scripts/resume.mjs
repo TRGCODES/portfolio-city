@@ -28,7 +28,7 @@ const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta n
 <section><h2>Leadership</h2>${experience.map(e => `<div class="tl"><h3>${e.t}</h3><p class="s">${e.w}</p><p>${e.d}</p></div>`).join('')}</section>
 <section><h2>Skills</h2>${Object.entries(skills).map(([k, v]) => `<h3 class="sk">${k}</h3>${chips(v, SK[k])}`).join('')}</section>
 <section><h2>Certificates</h2>${certs.map(x => `<a class="ct" href="${x.url}"><i>${ICON.kaggle}</i><span><b>${x.t}</b>${x.by}, ${x.d}</span></a>`).join('')}<p class="s">Studying now: ${studying}</p></section>
-<section class="loc"><h2>Based in</h2><p>${me.place}</p></section>
+<section class="loc"><h2>Based in</h2><p>${me.place}</p></section><p class="cnt">Visits are counted with a random ID kept in your browser.</p>
 </aside></main><script src="/resume.js"></script></body></html>`;
 fs.writeFileSync('public/resume.html', html); fs.copyFileSync('scripts/resume-page.js', 'public/resume.js');
 for (const [a, b] of [['anybody', 'anybody-latin-standard-normal'], ['instrument-sans', 'instrument-sans-latin-wght-normal']]) { fs.mkdirSync('public/fonts', { recursive: true }); fs.copyFileSync(`node_modules/@fontsource-variable/${a}/files/${b}.woff2`, `public/fonts/${a}.woff2`); }
