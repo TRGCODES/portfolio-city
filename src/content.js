@@ -84,6 +84,7 @@ export const places = [
   { id: 'certs', ref: 'J1', name: 'Certificate hall', x: 27, z: -58, pad: [27, -48], w: 19, d: 9 },
   { id: 'contact', ref: 'ANT1', name: 'Contact station', x: 20, z: 47, pad: [9, 47], w: 11, d: 11 },
   { id: 'plaza', ref: 'SW1', name: 'Visitor plaza', x: -21, z: 47, pad: [-9, 47], w: 0, d: 0 },
+  { id: 'feedback', ref: 'FB1', name: 'Feedback corner', x: 46, z: 46, pad: [46, 36], w: 13, d: 8, flip: 1 },
   { id: 'nvidia', ref: 'G1', name: 'NVIDIA', x: 60.4, z: 20, pad: [48, 20], w: 11, d: 14, side: -1, goal: 1 },
   { id: 'anthropic', ref: 'G2', name: 'Anthropic', x: -60.4, z: 20, pad: [-48, 20], w: 11, d: 14, side: 1, goal: 1 },
   { id: 'power', ref: 'PS1', name: 'Power and industry', x: 110, z: 6, pad: [110, 18], w: 15, d: 15, far: 1 },
@@ -94,6 +95,8 @@ export const goals = {
   nvidia: { sub: 'A company I want to work for', what: 'NVIDIA builds the chips and tools that much of modern AI and robotics runs on, from training models to running them on small boards inside robots.', fit: ['arrow', 'gestro'], why: 'The work that points this way: robots that see and decide for themselves.' },
   anthropic: { sub: 'A company I want to work for', what: 'Anthropic is an AI safety and research company. It makes the Claude models.', fit: ['net', 'orbit'], why: 'The work that points this way: models that have to be right when it matters, with honest test scores.' },
 };
+// Changes made because a visitor asked, newest first: ['24 Dec 2026', 'what changed']. Shown in the feedback corner
+export const updates = [];
 // Flying billboards: kicker, headline, line below. Only facts from the lists above
 export const billboards = [
   { x: -9.6, z: 22, k: 'Leadership', t: 'President, IUCEE Student Chapter', d: 'RV University, 2026\u201327' },

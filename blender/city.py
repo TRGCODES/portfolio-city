@@ -168,6 +168,16 @@ with BS('anthropic'): # a calm research house: arches around a reading court, st
     row(-5,2.2,6,1.12,5,.9,1.4,mull=0); row(-4.5,-1.1,9.1,-.08,3,.7,1.1,mull=0)
     railbox(-.1,-1.1,12.4,7.4,4.42); [W.box(2.1,.4,.9,'wood',x=4.7,y=4.45,z=q,r=.04) for q in(-3.4,1.6)]; [W.lathe(((0,0),(.36,.1),(.5,.42),(.34,.78),(0,.9)),'leaf' if j%2 else 'leaf2',x=4.0+j*.7,y=4.75,z=q,n=12) for q in(-3.4,1.6) for j in range(3)]
     W.box(6.6,1.25,.2,'graph',x=0,y=.55,z=4.86,r=.04); sign('Anthropic',0,1.18,4.98,6.2,1.0,place['anthropic']['side']*H)
+with (solid(place['feedback']['x'],place['feedback']['z'],13,8) or W.at(place['feedback']['x'],0,place['feedback']['z'],math.pi)): # an open stage: five stars over a big speech bubble, benches and a letter box
+    plinth(13,8); W.box(11.6,.5,.7,'graph',y=.5,z=-2.9,r=.08); [W.cyl(.16,5.6,'alu',x=x,y=.5,z=-2.9,n=16) for x in(-5.4,5.4)]
+    W.tube([(5.4*math.cos(t),5.9+1.5*math.sin(t),-2.9) for t in [math.pi*i/20 for i in range(21)]],.17,'alu',10)
+    st=[(math.sin(i*math.pi/5)*(1 if i%2==0 else .44),math.cos(i*math.pi/5)*(1 if i%2==0 else .44)) for i in range(10)][::-1]
+    for i,t in enumerate((2.62,2.1,H,1.04,.52)): k=.62+.12*math.sin(t); W.poly(tuple((a*k,b*k) for a,b in st),.34,'line',x=5.4*math.cos(t),y=5.9+1.5*math.sin(t),z=-2.75,r=.05)
+    W.box(7.4,3.5,.36,'white',y=1.6,z=-2.7,r=.17,seg=3,cut=0); W.poly(((-.9,0),(.9,0),(-1.3,-1.0)),.34,'white',x=-1.7,y=1.7,z=-2.7,r=.03); [W.ccyl(.42,.08,c_,x=x,y=3.3,z=-2.49,rx=H,n=28,b=.03) for x,c_ in((-1.6,'red'),(0,'line'),(1.6,'gled'))]
+    for x in(-4.3,4.3): W.box(2.3,.12,.75,'wood',x=x,y=1.0,z=.5,r=.03); [W.box(.16,.5,.6,'graph',x=x+s*.9,y=.5,z=.5,r=.03) for s in(-1,1)]
+    W.cyl(.09,1.1,'dsteel',x=0,y=.5,z=.9,n=12); W.box(1.0,.95,.75,'red',y=1.6,z=.9,r=.12,seg=2); W.box(.62,.1,.05,'dark',y=2.2,z=1.29,r=.01,cut=0); W.box(1.06,.08,.8,'gold',y=2.5,z=.9,r=.03)
+    W.box(7,1.1,.2,'graph',y=.52,z=3.55,r=.04); sign('Feedback corner',0,1.07,3.67,6.4,.86,math.pi)
+worker(46-2.6,45.3,math.pi,'wave',y=.5)
 # plaza
 W.box(17,.24,13,'conc',x=-21,z=47,r=.08,seg=2,cut=.8); [W.box(1.7,.03,1.9,'line',x=-28+i*2,y=.23,z=51.8-j*2.4,r=0,cut=0) if False else W.lathe(((.8,.22),(.8,.28),(.68,.28),(.68,.22)),'gold',x=-28+i*2,z=51.8-j*2.4,n=18) for i in range(8) for j in range(5)]
 [tree(-31,41+i*4) for i in range(4)]; [W.box(2.6,.12,.7,'wood',x=-14+0*i,y=.55,z=42.2+i*9.6,r=.03) for i in range(2)]; [W.box(.2,.55,.6,'graph',x=-14+s,z=42.2+i*9.6,r=.03) for s in(-1,1) for i in range(2)]

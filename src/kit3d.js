@@ -15,14 +15,14 @@ export async function loadKit(onProgress) {
   } return { geo, meta };
 }
 // One material for the whole city: colour, roughness, metalness, glow and baked shade all come from the vertices
-export function cityMaterial(tinted = false) {
+export function cityMaterial(tinted = false, solid = false) { // solid: never fades for the camera, so the graphics card can skip hidden pixels early
   const m = new THREE.MeshStandardMaterial(); m.onBeforeCompile = s => {
     s.uniforms.uGlow = glow; s.uniforms.uSee = see; s.uniforms.uBeat = live.uBeat; s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute vec4 kc;attribute vec4 kq;varying vec4 vK;varying vec4 vQ;varying vec3 vO;varying vec2 vW;${tinted ? 'attribute vec3 tint;varying vec3 vT;' : ''}`).replace('#include <begin_vertex>', `#include <begin_vertex>\nvK=kc;vQ=kq;vO=position;{vec4 wp=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nwp=instanceMatrix*wp;\n#endif\nvW=(modelMatrix*wp).xz;}${tinted ? 'vT=tint;' : ''}`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform float uGlow;uniform vec3 uSee;uniform vec4 uBeat;varying vec2 vW;varying vec4 vK;varying vec4 vQ;varying vec3 vO;${tinted ? 'varying vec3 vT;' : ''}`)
-      .replace('#include <color_fragment>', `${tinted ? '' : 'if(uSee.z<0.){vec3 sp=-vViewPosition;float sk=dot(sp,uSee)/dot(uSee,uSee);if(sk<.86&&vO.y>.7){float sr=length(sp-uSee*sk)/(.7+1.9*max(sk,0.));float sb=fract(52.98*fract(dot(floor(gl_FragCoord.xy),vec2(.0671,.00584))))*.9+.05;if(smoothstep(.75,1.25,sr)<sb)discard;}}'}vec3 kcol=vK.rgb*vK.rgb;${tinted ? 'kcol=mix(kcol,vT,step(.5,vQ.w));' : ''} float wear=sin(vO.x*3.7+sin(vO.z*2.9))*sin(vO.y*3.1+sin(vO.x*1.7))*sin(vO.z*3.3+vO.y*1.3); diffuseColor.rgb=kcol*(1.+wear*.05);`)
+      .replace('#include <color_fragment>', `${tinted || solid ? '' : 'if(uSee.z<0.){vec3 sp=-vViewPosition;float sk=dot(sp,uSee)/dot(uSee,uSee);if(sk<.86&&vO.y>.7){float sr=length(sp-uSee*sk)/(.7+1.9*max(sk,0.));float sb=fract(52.98*fract(dot(floor(gl_FragCoord.xy),vec2(.0671,.00584))))*.9+.05;if(smoothstep(.75,1.25,sr)<sb)discard;}}'}vec3 kcol=vK.rgb*vK.rgb;${tinted ? 'kcol=mix(kcol,vT,step(.5,vQ.w));' : ''} float wear=sin(vO.x*3.7+sin(vO.z*2.9))*sin(vO.y*3.1+sin(vO.x*1.7))*sin(vO.z*3.3+vO.y*1.3); diffuseColor.rgb=kcol*(1.+wear*.05);`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(vQ.x+wear*.07,.06,1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vQ.y;').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance=kcol*vQ.z*3.*uGlow;if(uBeat.w>0.){float br=distance(vW,uBeat.xy)-uBeat.z;totalEmissiveRadiance+=vec3(.1,.8,1.1)*uBeat.w*exp(-br*br*.35)*.75;}')
       .replace('#include <aomap_fragment>', 'float shade=vK.a*1.028;reflectedLight.indirectDiffuse*=shade;reflectedLight.indirectSpecular*=mix(.45,1.,shade);reflectedLight.directDiffuse*=mix(.62,1.,shade);');
-  }; m.customProgramCacheKey = () => 'city' + tinted; return m;
+  }; m.customProgramCacheKey = () => 'city' + tinted + solid; return m;
 }
 // Many copies of one part in a single draw call
 export class Crowd {
