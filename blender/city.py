@@ -160,6 +160,15 @@ with BS('nvidia'): # a graphics card stood on end: finned heatsink, shroud and t
     W.box(5.6,.35,6.8,'gold',x=-2.2,y=11.7,z=.1,r=.08,seg=2); ac(-3.2,12.05,-.8,.8); ac(-1.2,12.05,-.8,.8); W.cyl(.05,2.6,'alu',x=.1,y=12.05,z=2.2,n=6,b=0); W.cbox(.16,.16,.16,'rled',x=.1,y=14.7,z=2.2,r=0,seg=1)
     W.box(5.4,4.6,7,'porc',x=3.6,y=.5,z=-.6,r=.14,seg=2); W.box(5.7,.35,7.3,'gold',x=3.6,y=5.1,z=-.6,r=.06); row(1.5,6,3.4,2.92,4,.85,1.3,lit=None); door(3.7,.5,2.92,1.5,1.9); [W.box(.5,1.1,3.4,'dark',x=1.9+i*.75,y=5.45,z=-.9,r=.05) for i in range(5)]; [W.box(.52,.08,3.2,'gled',x=1.9+i*.75,y=6.2,z=-.9,r=0,cut=0) for i in range(5)]
     W.box(6,1.25,.2,'graph',x=3.4,y=.55,z=4.86,r=.04); sign('NVIDIA',3.4,1.18,4.98,5.6,1.0,place['nvidia']['side']*H)
+with BS('billing'): # a corner shop with a striped awning and a giant printed bill on the roof
+    plinth(11,10); W.box(9.4,4,6.2,'porc',y=.5,z=-1.3,r=.14,seg=2); W.box(9.7,.35,6.5,'gold',y=4.4,z=-1.3,r=.07,seg=2); W.box(9,.16,5.8,'graph',y=4.7,z=-1.3,r=.03); row(-4.3,-1.0,1.8,1.82,3,.95,1.7,lit=1); row(1.9,4.3,1.8,1.82,2,1.0,1.7,lit=1); door(.45,.5,1.82,1.5,2.1)
+    for i in range(12): W.cbox(.76,.1,1.75,'red' if i%2 else 'white',x=-4.18+i*.76,y=3.42,z=2.58,rx=.42,r=.03,seg=1); W.cyl(.38,.1,'red' if i%2 else 'white',x=-4.18+i*.76,y=3.0,z=3.3,n=14,b=.02) if False else W.cbox(.76,.34,.08,'red' if i%2 else 'white',x=-4.18+i*.76,y=2.9,z=3.36,r=.03,seg=1)
+    W.box(5.4,1.5,3.2,'graph',y=4.85,z=-1.6,r=.22,seg=3); W.box(4.3,.14,.6,'dark',y=6.3,z=-.95,r=.03); W.cbox(.3,.3,.1,'gled',x=2.2,y=5.6,z=.02,r=.05,seg=1); W.cbox(.3,.3,.1,'lamp',x=1.7,y=5.6,z=.02,r=.05,seg=1)
+    W.box(3.5,4.9,.12,'white',y=6.3,z=-.85,r=.03); [W.poly(((-.22,0),(.22,0),(0,.3)),.12,'white',x=-1.53+i*.438,y=11.18,z=-.85,r=0) for i in range(8)]
+    W.cbox(1.9,.32,.05,'plum',y=10.6,z=-.77,r=.02,seg=1); [(W.cbox(1.5+.3*(i%2),.14,.04,'dsteel',x=-.65+.15*(i%2),y=9.95-i*.42,z=-.77,r=0,seg=1),W.cbox(.55,.14,.04,'dsteel',x=1.2,y=9.95-i*.42,z=-.77,r=0,seg=1)) for i in range(5)]
+    W.cbox(3,.05,.04,'dark',y=7.95,z=-.77,r=0,seg=1); W.cbox(1,.28,.05,'dark',x=-.9,y=7.6,z=-.77,r=.02,seg=1); W.cbox(1.1,.28,.05,'red',x=.95,y=7.6,z=-.77,r=.02,seg=1); [W.cbox(.05+.05*(i*7%3),.55,.04,'dark',x=-1.2+i*.2,y=6.95,z=-.77,r=0,seg=1) for i in range(13)]
+    ac(-3.6,4.88,-2.6,.6); vent(3.7,4.88,-2.8); crate(4.6,3.9,.7,.5); crate(4.55,3.2,.6,.5,'crateb',.2)
+    W.box(5.6,1.15,.2,'graph',x=-1.4,y=.5,z=4.5,r=.04); sign('Billing app',-1.4,1.08,4.62,5.2,.9,place['billing']['side']*H)
 with BS('anthropic'): # a calm research house: arches around a reading court, stepped roofs with gardens
     plinth(14,11,m='graph'); W.box(12.4,3.6,7.4,'white',y=.5,z=-1.1,r=.18,seg=3); W.box(12.8,.32,7.8,'crate',y=4.1,z=-1.1,r=.08,seg=2); W.box(8.4,3.1,5.4,'white',x=-1.4,y=4.42,z=-1.6,r=.18,seg=3); W.box(8.8,.32,5.8,'crate',x=-1.4,y=7.5,z=-1.6,r=.08,seg=2); W.box(4.4,2.5,3.6,'white',x=-2.8,y=7.82,z=-1.9,r=.16,seg=3); W.box(4.8,.3,4,'crate',x=-2.8,y=10.3,z=-1.9,r=.08,seg=2)
     for i in range(6): # arcade
@@ -448,7 +457,7 @@ for i in range(20000):
     x,z=(rnd.random()-.5)*133,(rnd.random()-.5)*133
     if not(abs(x)>54.2 or (z<-60 and abs(x)>42.5)): continue
     if abs(z+66)<3.6 and abs(x)<54 : continue
-    if z>58 or abs(z-6)<7.6 or abs(z-20)<9.8: continue
+    if z>58 or abs(z-6)<7.6 or abs(z-20)<9.8 or (x>0 and abs(z+23.5)<8.6): continue
     if any(math.hypot(x-a,z-b)<4.4 for a,b in spots): continue
     if math.hypot(abs(x)-64,abs(z)-64)<4.5: continue
     spots.append((x,z)); k=rnd.randrange(len(defs)); sc=.82+rnd.random()*.3; place_t[k].append([round(x,2),round(z,2),round(sc,3),rnd.randrange(4)]); solid(x,z,4*sc,4*sc)
