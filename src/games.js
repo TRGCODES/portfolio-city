@@ -45,7 +45,7 @@ const docs = [
   ['study college university degree education student year branch minor school', me.about.split('. ')[0] + '.'],
   ['lead led leader leadership president team club chapter iucee experience work intern internship job', experience.map(e => `${e.t} (${e.w})`).join('. ') + '.'],
   ['certificate certificates certification course courses kaggle oracle learning', `He holds ${certs.map(c => c.t).join(' and ')} from Kaggle, and is studying for ${studying}.`],
-  ['hackathon sih smart india marg emergency', experience[1].d + ' ' + experience[2].d], ['who is rishabh about him trg name person', me.about],
+  ['who is rishabh about him trg name person', me.about],
   ['website city this site made built three webgl', 'This city runs on Three.js and Cloudflare. The autopilot uses A*, and the robot arm near the plaza solves inverse kinematics to follow you.'],
 ];
 const stop = new Set('the a an is he his has have how do i to in on of with what does did and for any him you was are it that this me where when which know they there then so no from by at its own one two not be can will only first each use used does do'.split(' ')), tok = s => s.toLowerCase().match(/[a-z0-9*]+/g)?.filter(w => !stop.has(w)).map(w => w.length > 4 ? w.replace(/(ing|ed|es|s)$/, '') : w) || [], D = docs.map(d => tok(d[0])), df = {}; D.forEach(d => new Set(d).forEach(w => df[w] = (df[w] || 0) + 1));

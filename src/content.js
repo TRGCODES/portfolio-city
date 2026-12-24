@@ -58,8 +58,6 @@ export const workshop = [
 ];
 export const experience = [
   { t: 'President, IUCEE Student Chapter', w: 'RV University', d: 'Leading the chapter and organising core team recruitment for 2026–27.' },
-  { t: 'Team lead, Smart India Hackathon 2026', w: 'Industrial fire detection, team of six', d: 'Led the design of a system that sorts heat spots seen by NASA satellites into wildfires, gas flares, coal-seam fires and industrial accidents, starting with map data for 13 regions of India.' },
-  { t: 'Smart India Hackathon 2026', w: 'MARG, team of six', d: 'Proposed emergency routing that matches road-trauma patients to hospitals able to treat them, with Bengaluru Urban as the pilot region.' },
 ];
 export const education = [{ t: 'B.Tech, Computer Science and Engineering (AI and ML)', w: 'RV University, Bengaluru', d: 'Second year. Minor in Robotics and Industrial Automation.' }];
 export const skills = {
@@ -86,4 +84,6 @@ export const places = [
   { id: 'certs', ref: 'J1', name: 'Certificate hall', x: 27, z: -58, pad: [27, -48], w: 19, d: 9 },
   { id: 'contact', ref: 'ANT1', name: 'Contact station', x: 20, z: 47, pad: [9, 47], w: 11, d: 11 },
   { id: 'plaza', ref: 'SW1', name: 'Visitor plaza', x: -21, z: 47, pad: [-9, 47], w: 0, d: 0 },
+  { id: 'power', ref: 'PS1', name: 'Power and industry', x: 110, z: 6, pad: [110, 18], w: 15, d: 15, far: 1 },
+  { id: 'play', ref: 'S1', name: 'Playground and stunts', x: -105, z: 27, pad: [-106, 14], w: 50, d: 11, far: 1 },
 ].map(p => { const q = projects.find(r => r.id === p.id); return { ...p, ref: p.ref || q.ref, name: p.name || q.name, tag: q?.tag }; });
