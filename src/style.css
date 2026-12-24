@@ -36,3 +36,4 @@ input:not([type=range]):not([type=checkbox]),textarea{font:400 16px/1.4 'Instrum
 @media (max-width:380px){.who b{max-width:86px;text-align:left}}
 @media (max-height:520px) and (min-width:600px){#tools{flex-direction:row}#cam{bottom:70px;width:150px}#map{width:110px;height:110px;top:66px;bottom:auto}#intro{bottom:10px;padding:16px 22px}#intro h1{font-size:36px}#intro .line{margin:8px 0 12px}}
 @media (prefers-reduced-motion:reduce){#panel{animation:none}#intro{transition:none}}
+@media (min-width:900px){body:has(#panel:not([hidden])) #toast{left:calc((100vw - 470px)/2);max-width:calc(100vw - 520px)}}
