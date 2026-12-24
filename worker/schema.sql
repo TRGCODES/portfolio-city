@@ -1,0 +1,9 @@
+CREATE TABLE IF NOT EXISTS messages(id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT NOT NULL, message TEXT NOT NULL, at INTEGER NOT NULL, mailed INTEGER DEFAULT 0, note TEXT);
+CREATE TABLE IF NOT EXISTS links(id TEXT PRIMARY KEY, label TEXT NOT NULL, url TEXT NOT NULL, pos INTEGER DEFAULT 0);
+CREATE TABLE IF NOT EXISTS settings(id TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS robots(id INTEGER PRIMARY KEY, color INTEGER NOT NULL, hello INTEGER NOT NULL, at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS scores(id INTEGER PRIMARY KEY, tag TEXT NOT NULL, ms INTEGER NOT NULL, at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS counts(id TEXT PRIMARY KEY, n INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS hits(id TEXT NOT NULL, hour INTEGER NOT NULL, n INTEGER NOT NULL, PRIMARY KEY(id,hour));
+CREATE INDEX IF NOT EXISTS scores_ms ON scores(ms);
+INSERT OR IGNORE INTO links VALUES('linkedin','LinkedIn','https://www.linkedin.com/in/rishabh-gotawat-294b60330/',1),('github','GitHub','https://github.com/TRGCODES',2),('kaggle','Kaggle','https://www.kaggle.com/rishabhgotawat',3),('leetcode','LeetCode','https://leetcode.com/u/WFDDSZv9uA/',4);

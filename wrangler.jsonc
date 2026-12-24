@@ -1,0 +1,10 @@
+{
+  "name": "rishabh",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-23",
+  "assets": { "directory": "dist", "binding": "ASSETS", "run_worker_first": ["/api/*"], "html_handling": "auto-trailing-slash" },
+  "d1_databases": [{ "binding": "DB", "database_name": "portfolio-city", "database_id": "ef9c4b32-007c-4c54-9cec-d22df8e0099c" }],
+  "vars": { "SITE": "https://rishabh.trgcodes.workers.dev" },
+  "triggers": { "crons": ["17 3 * * *"] },
+  "observability": { "enabled": true, "traces": { "enabled": true } }
+}
