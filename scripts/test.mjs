@@ -26,3 +26,11 @@ import { surface, inWorld, RAMPS, LOOP, PADS } from '../src/stunts.js';
 assert(inWorld(0, 0) && inWorld(74, 6) && inWorld(110, 6) && !inWorld(74, 30) && !inWorld(150, 6), 'boards and bridges');
 for (const r of RAMPS) assert(Math.abs(surface(r.x0 + 1e-6, r.z0 + 1)[0] - r.h0) < .01 && Math.abs(surface(r.x1 - 1e-6, r.z0 + 1)[0] - r.h1) < .01, 'ramp heights');
 assert(30 > Math.sqrt(5 * 22 * LOOP.r), 'a boost pad gives enough speed for the loop'); assert(PADS.every(([x, z]) => inWorld(x, z)), 'pads are reachable'); console.log('world checks passed');
+
+// ---------- route planner and thumb stick ----------
+import { makeNav, thumb } from '../src/nav.js';
+{ const solids = [{ x: 0, z: -10, hw: 12, hd: 3 }], onRoad = (x, z) => Math.abs(z) < 3.5 && Math.abs(x) < 40 || Math.abs(x - 30) < 3.5 && Math.abs(z) < 40, nav = makeNav({ solids, onRoad, inWorld: (x, z) => Math.abs(x) < 60 && Math.abs(z) < 60, avoid: () => false, pad: () => false }), D = (p, o) => Math.hypot(Math.max(Math.abs(p[0] - o.x) - o.hw, 0), Math.max(Math.abs(p[1] - o.z) - o.hd, 0));
+  const r = nav.find(0, -20, 30, 30, false); assert(r, 'a route from behind a building'); assert(r.path.every(p => D(p, solids[0]) > 1.24), 'never touches the wall'); assert(r.path.slice(r.join + 1).every(p => onRoad(...p)), 'keeps to the road once it is on it'); const len = r.path.reduce((s, p, i, a) => i ? s + Math.hypot(p[0] - a[i - 1][0], p[1] - a[i - 1][1]) : 0, 0); assert(len < 80, 'no needless detour, ' + len);
+  assert(nav.find(-30, 0, 0, 20, false).moved, 'a point off the road is moved to the road'); const m = [{ x: 0, z: -1, r: 2 }], a = nav.find(-20, 0, 20, 0, false), d = nav.detour(a.path, 14, -6, 0, m); assert(d && d.path.every(p => Math.hypot(p[0], p[1] + 1) > 1.8 && onRoad(...p)), 'goes round someone on the road'); assert.equal(nav.detour(a.path, 14, -6, 0, [{ x: 0, z: 9, r: 2 }]), null); }
+{ assert.equal(thumb(.1, .05).m, 0, 'rest zone'); assert(thumb(0, -1).thr === 1 && thumb(0, -1).str === 0); assert(thumb(0, 1).thr === -1); assert(Math.abs(thumb(.08, -1).str) < .02, 'nearly straight is straight'); assert(thumb(1, 0).str > .8 && thumb(-1, 0).str < -.8); let was = 1; for (let i = 0; i < 20; i++) { const u = thumb(1, i % 2 ? .2 : -.2, was); assert(u.thr > 0, 'no flip to reverse when held sideways'); was = u.dir; } }
+console.log('route and thumb stick checks passed');

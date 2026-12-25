@@ -92,3 +92,5 @@ fieldset{border:0;padding:0;margin:16px 0}legend{font-weight:600;padding:0;margi
 #fb fieldset{position:relative}.stars input,.picks input{left:0;bottom:0}
 
 #fresh{position:fixed;left:50%;top:max(74px,calc(env(safe-area-inset-top) + 60px));transform:translateX(-50%);z-index:30;background:var(--gold);color:var(--ink);border-color:transparent;font-weight:700}#fresh[hidden]{display:none}
+
+.touch,.touch #view{overscroll-behavior:none}.touch :is(#view,#stick,#act,#hud,#side,#map,#bar,#emotes){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}.touch :is(#act button,#stick){touch-action:none}#stick{will-change:transform}#stick::before{content:'';position:absolute;inset:-30px;border-radius:50%}#stick i{will-change:transform;pointer-events:none}#stick.on{background:rgba(16,23,58,.6)}
