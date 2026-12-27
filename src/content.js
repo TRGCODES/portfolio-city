@@ -69,10 +69,9 @@ export const experience = [
 ];
 export const education = [{ t: 'B.Tech, Computer Science and Engineering (AI and ML)', w: 'RV University, Bengaluru', d: 'Second year. Minor in Robotics and Industrial Automation.' }];
 export const skills = {
-  'Machine learning': ['Python', 'scikit-learn', 'Random Forest', 'YOLOv8', 'OpenCV', 'NumPy'],
-  'Robotics and hardware': ['ESP32', 'Arduino', 'Sensors', 'Motor control', 'ESP-NOW', 'Kinematics'],
-  'Software': ['C++', 'JavaScript', 'Node.js', 'React', 'MySQL', 'Firebase', 'Git'],
-  'Making': ['CadQuery', 'OpenSCAD', '3D printing', 'PCB design'],
+  'Machine learning': ['Python', 'scikit-learn', 'Random Forest', 'YOLOv8', 'OpenCV', 'NumPy', 'AI', 'Machine learning'],
+  'Robotics and hardware': ['ESP32', 'Arduino', 'Sensors', 'Motor control', 'ESP-NOW', 'Kinematics', 'Embedded systems', 'IoT', 'Robotics', '3D printing'],
+  'Software': ['C++', 'JavaScript', 'MySQL', 'Firebase', 'Git'],
 };
 export const certs = [
   { t: 'Intermediate Machine Learning', by: 'Kaggle', d: 'December 2026', url: 'https://www.kaggle.com/learn/certification/rishabhgotawat/intermediate-machine-learning' },
