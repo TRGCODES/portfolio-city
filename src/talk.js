@@ -1,20 +1,23 @@
 // Talking to the robots: a name tag over the nearest one, a small chat box, and answers about Rishabh in that robot's own voice
 import * as THREE from 'three';
 import { personas } from './personas.js';
-import { answer, related } from './facts.js';
-const READY = ['Who is Rishabh?', 'What has he built with AI?', 'What are his skills?', 'How do I contact him?'];
+import { answer, related, ready as quick, READY } from './facts.js'; import { projects } from './content.js';
+const ASK = Object.keys(READY), NAMES = projects.map(p => p.name).sort((a, b) => b.length - a.length), split = new RegExp(`(${NAMES.join('|')})`, 'g');
 export function makeTalk({ life, rover, cam, api, places, driveTo, open, touch, focusCity }) {
   const $ = s => document.querySelector(s), tag = $('#talk'), box = $('#chat'), log = box.querySelector('.log'), form = box.querySelector('form'), field = form.elements.q, send = form.querySelector('button'), ready = box.querySelector('.ready'), P = new THREE.Vector3();
   life.workers.forEach((w, i) => { w.who = personas[i % personas.length]; w.no = i % personas.length; });
   let on = null, tagged = null, from = null, past = [], busy = 0, turnFor = 0; const chats = new Map(); // what was said stays only on this page, per robot
   const far = w => Math.hypot(w.x - rover.x, w.z - rover.z), hex = w => '#' + w.tint.getHexString();
-  const line = (who, text) => { const p = document.createElement('p'); p.className = who; p.textContent = text; log.append(p); log.scrollTop = log.scrollHeight; return p; };
-  const chips = () => { ready.replaceChildren(...READY.filter(q => !past.some(p => p.q === q)).map(q => { const b = document.createElement('button'); b.type = 'button'; b.textContent = q; b.onclick = () => ask(q); return b; })); ready.hidden = past.length > 2; };
+  // an answer is one opening sentence and a short list; the name in front of each colon and project names are bold
+  const el = (tag, ...kids) => { const n = document.createElement(tag); n.append(...kids); return n; }, rich = s => s.split(split).map((x, i) => i % 2 ? el('b', x) : x);
+  const fill = (d, text) => { let ul = null; for (const l of text.split('\n')) { if (!l.startsWith('- ')) { ul = null; d.append(el('p', ...rich(l))); continue; } if (!ul) d.append(ul = el('ul')); const [, k, v] = /^- ([^:]{2,32}): (.+)$/.exec(l) || [0, '', l.slice(2)]; ul.append(k ? el('li', el('b', k), el('span', v)) : el('li', ...rich(v))); } d.querySelectorAll('p,li').forEach((n, i) => n.style.setProperty('--i', i)); };
+  const line = (who, text) => { const d = document.createElement('div'); d.className = who; if (who === 'u') d.textContent = text; else if (who === 'r wait') { d.setAttribute('aria-label', 'Thinking'); d.append(el('i'), el('i'), el('i')); } else fill(d, text); log.append(d); log.scrollTop = log.scrollHeight; return d; };
+  const chips = () => { ready.replaceChildren(...ASK.filter(q => !past.some(p => p.q === q)).slice(0, 3).map(q => { const b = document.createElement('button'); b.type = 'button'; b.textContent = q; b.onclick = () => ask(q); return b; })); ready.hidden = !ready.childElementCount; };
   function links(q, a) { const ids = related(q, a); if (!ids.length) return; const r = document.createElement('div'); r.className = 'row go'; for (const id of ids) { const p = places.find(p => p.id === id); if (!p) continue; const b = document.createElement('button'); b.type = 'button'; b.textContent = id === 'contact' ? 'Write to Rishabh' : `Drive me to ${p.name}`; b.onclick = () => { close(false); id === 'contact' ? open(id) : driveTo(id); }; r.append(b); } log.append(r); log.scrollTop = log.scrollHeight; }
   async function ask(q) {
-    q = q.trim(); if (busy || q.length < 2 || !on) return; const w = on, mine = ++turnNo; busy = mine; field.value = ''; send.disabled = true; line('u', q); const wait = line('r wait', 'Thinking'); w.chat = 1; let a;
-    try { a = await api('ask', { q, bot: w.no, past: past.slice(-3).map(p => ({ q: p.q, a: p.a })) }); if (!a.text) throw 0; } catch { const plain = answer(q); a = { plain, text: `${w.who.lead} ${plain}` }; }
-    if (busy === mine) { busy = 0; send.disabled = false; } if (on !== w) return; wait.remove(); const said = line('r', a.text); links(q, a.plain); past.push({ q, a: a.plain }); chips(); log.scrollTop = said.offsetTop - 50; w.chat = 2; clearTimeout(w.hush); w.hush = setTimeout(() => { if (w.chat) w.chat = 1; }, Math.min(9000, 1500 + a.text.length * 45)); if (!touch) field.focus({ preventScroll: true });
+    q = q.trim(); if (busy || q.length < 2 || !on) return; const w = on, mine = ++turnNo; busy = mine; field.value = ''; send.disabled = true; line('u', q); const wait = line('r wait', ''); w.chat = 1; let a; const at = quick(q);
+    try { if (at) { await new Promise(r => setTimeout(r, 420)); a = { text: `${w.who.lead} ${at}` }; } else a = await api('ask', { q, bot: w.no, past: past.slice(-3).map(p => ({ q: p.q, a: p.a })) }); if (!a.text) throw 0; } catch { a = { text: `${w.who.lead} ${answer(q)}` }; }
+    if (busy === mine) { busy = 0; send.disabled = false; } if (on !== w) return; wait.remove(); const said = line('r', a.text); links(q, a.text); past.push({ q, a: a.text }); chips(); log.scrollTop = said.offsetTop - (touch ? 8 : 50); w.chat = 2; clearTimeout(w.hush); w.hush = setTimeout(() => { if (w.chat) w.chat = 1; }, Math.min(9000, 1500 + a.text.length * 45)); if (!touch) field.focus({ preventScroll: true });
   } let turnNo = 0;
   function start(w) {
     if (!w) return; if (on) close(false); on = w; from = { x: rover.x, z: rover.z }; w.chat = 2; w.hush = setTimeout(() => { if (w.chat === 2) w.chat = 1; }, 2500); turnFor = 1.4; busy = 0; send.disabled = false; tag.hidden = true;
