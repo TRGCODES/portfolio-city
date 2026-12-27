@@ -29,7 +29,7 @@ const api = {
     const past = (Array.isArray(b.past) ? b.past : []).slice(-3).flatMap(p => [{ role: 'user', content: String(p?.q || '').slice(0, 300) }, { role: 'assistant', content: String(p?.a || '').slice(0, 500) }]).filter(m => m.content), key = past.length ? '' : b.bot + '|' + q.toLowerCase().replace(/[^\p{L}\p{N}+#]+/gu, ' ').trim();
     const simple = () => json({ text: `${bot.lead} ${ready(q) || answer(q)}`, ai: false }), old = key && recall(key); if (old) return json({ text: old, ai: true }); if (ready(q) || critic(q)) return simple();
     try {
-      if (!env.AI || await limited(env, req, 'ask', 30) || !await budget(env)) return simple();
+      if (!env.AI) return simple(); const [many, share] = await Promise.all([limited(env, req, 'ask', 30), budget(env)]); if (many || !share) return simple();
       const text = await think(env, [{ role: 'system', content: rules + '\n\n' + voice(bot) }, ...past, { role: 'user', content: q }]); if (key) keep(key, text); return json({ text, ai: true });
     } catch (e) { console.warn(JSON.stringify({ event: 'ask_plain', error: String(e).slice(0, 200) })); return simple(); }
   },
