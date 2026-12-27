@@ -26,14 +26,10 @@ export function layout(key, seed, w, h, blocks, avoid) {
   const stitch = []; for (let j = 4; j < J; j += 5) for (let i = 4 + (j % 2) * 3; i < G; i += 6) { let ok = true; for (let a = -1; ok && a < 2; a++) for (let b = -1; b < 2; b++) if (!free(i + a, j + b)) { ok = false; break; } if (ok) stitch.push([X(i), Z(j)]); }
   return memo[key] = { nets, pads, silk, stitch };
 }
-export function drawCircuit(g, L, k, X, Z, c, flow, via) {
+// Only the flat things are printed here: the clearance round the copper and the white silkscreen. Copper, pads, vias and parts are real shapes, see pcb.js
+export function drawCircuit(g, L, k, X, Z, c) {
   const path = p => { g.beginPath(); p.forEach(([x, z], i) => i ? g.lineTo(X(x), Z(z)) : g.moveTo(X(x), Z(z))); g.stroke(); }; g.lineJoin = g.lineCap = 'round';
-  if (flow) { for (const n of L.nets) { g.lineWidth = n.w * k; let run = 0; const col = q => `rgb(${Math.min(255, q / 68 * 255) | 0},255,${n.rn * 255 | 0})`; for (let i = 1; i < n.pts.length; i++) { const [a, b] = n.pts[i - 1], [x, z] = n.pts[i], len = Math.hypot(x - a, z - b); if (!len) continue; const G = g.createLinearGradient(X(a), Z(b), X(x), Z(z)); G.addColorStop(0, col(run)); G.addColorStop(1, col(run += len)); g.strokeStyle = G; path([[a, b], [x, z]]); } } return; }
-  g.strokeStyle = c.halo; for (const n of L.nets) { g.lineWidth = (n.w + .36) * k; path(n.pts); } // the gap that keeps the pour away from each trace
+  g.strokeStyle = c.halo; for (const n of L.nets) { g.lineWidth = (n.w * 1.24 + .3) * k; path(n.pts); } // the gap that keeps the pour away from each trace
   g.fillStyle = c.halo; for (const [x, z, w, d] of L.pads) g.fillRect(X(x - w / 2 - .16), Z(z - d / 2 - .16), (w + .32) * k, (d + .32) * k);
-  for (const n of L.nets) { g.strokeStyle = n.kind === 'pair' ? c.trace2 : c.trace; g.lineWidth = n.w * k; path(n.pts); }
-  g.fillStyle = c.gold; for (const [x, z, w, d] of L.pads) { g.beginPath(); g.roundRect(X(x - w / 2), Z(z - d / 2), w * k, d * k, .08 * k); g.fill(); }
-  for (const n of L.nets) { if (n.kind === 'wiggle') via(...n.pts[0], .3); via(...n.pts.at(-1), n.w > .3 ? .42 : .29); }
-  for (const [x, z] of L.stitch) via(x, z, .2);
   g.strokeStyle = g.fillStyle = c.silk; g.lineWidth = .09 * k; g.textAlign = 'center'; g.textBaseline = 'middle'; for (const s of L.silk) { g.strokeRect(X(s.x - s.w / 2), Z(s.z - s.d / 2), s.w * k, s.d * k); if (s.dot) { g.beginPath(); g.arc(X(s.x - s.w / 2 + .45), Z(s.z - s.d / 2 + .45), .16 * k, 0, 7); g.fill(); g.font = `600 ${.95 * k}px "Anybody Variable",sans-serif`; g.fillText(s.t, X(s.x), Z(s.z)); } }
 }
