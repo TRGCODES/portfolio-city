@@ -1,4 +1,4 @@
-import { rules, voice, checked, answer, ready } from '../src/facts.js';
+import { rules, voice, checked, answer, ready, critic } from '../src/facts.js';
 import { personas } from '../src/personas.js';
 // API for the portfolio city. Static files are served by Cloudflare's asset host.
 const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
@@ -20,14 +20,14 @@ const MODEL = '@cf/openai/gpt-oss-20b', ASKS_A_DAY = 210, kept = new Map(); // p
 const recall = k => { const e = kept.get(k); return e && Date.now() - e[1] < 36e5 ? e[0] : null; }, keep = (k, v) => { if (kept.size > 400) kept.delete(kept.keys().next().value); kept.set(k, [v, Date.now()]); return v; };
 async function think(env, messages) {
   let t; const late = new Promise((_, no) => { t = setTimeout(() => no(new Error('slow')), 6000); });
-  try { const r = await Promise.race([env.AI.run(MODEL, { messages, temperature: .4, max_tokens: 420, reasoning_effort: 'low' }), late]), c = r.choices?.[0]; if (c?.finish_reason === 'length') throw new Error('cut off'); const s = checked(c?.message?.content ?? r.response); if (!s) throw new Error('unusable'); return s; } finally { clearTimeout(t); }
+  try { const r = await Promise.race([env.AI.run(MODEL, { messages, temperature: .3, max_tokens: 420, reasoning_effort: 'low' }), late]), c = r.choices?.[0]; if (c?.finish_reason === 'length') throw new Error('cut off'); const s = checked(c?.message?.content ?? r.response); if (!s) throw new Error('unusable'); return s; } finally { clearTimeout(t); }
 }
 async function budget(env) { const end = Math.floor(Date.now() / 864e5 + 1) * 24 + 2, r = await env.DB.prepare("INSERT INTO hits(id,hour,n) VALUES('ask-all',?1,1) ON CONFLICT(id,hour) DO UPDATE SET n=n+1 RETURNING n").bind(end).first(); return r.n <= ASKS_A_DAY; }
 const api = {
   async 'POST /api/ask'(req, env) {
     const b = await body(req), q = String(b?.q || '').replace(/\s+/g, ' ').trim().slice(0, 300), bot = personas[b?.bot]; if (q.length < 2 || !Number.isInteger(b.bot) || !bot) return json({ error: 'Type a question first.' }, 400);
     const past = (Array.isArray(b.past) ? b.past : []).slice(-3).flatMap(p => [{ role: 'user', content: String(p?.q || '').slice(0, 300) }, { role: 'assistant', content: String(p?.a || '').slice(0, 500) }]).filter(m => m.content), key = past.length ? '' : b.bot + '|' + q.toLowerCase().replace(/[^\p{L}\p{N}+#]+/gu, ' ').trim();
-    const simple = () => json({ text: `${bot.lead} ${ready(q) || answer(q)}`, ai: false }), old = key && recall(key); if (old) return json({ text: old, ai: true }); if (ready(q)) return simple();
+    const simple = () => json({ text: `${bot.lead} ${ready(q) || answer(q)}`, ai: false }), old = key && recall(key); if (old) return json({ text: old, ai: true }); if (ready(q) || critic(q)) return simple();
     try {
       if (!env.AI || await limited(env, req, 'ask', 30) || !await budget(env)) return simple();
       const text = await think(env, [{ role: 'system', content: rules + '\n\n' + voice(bot) }, ...past, { role: 'user', content: q }]); if (key) keep(key, text); return json({ text, ai: true });

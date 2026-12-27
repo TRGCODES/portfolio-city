@@ -1,7 +1,7 @@
 // Talking to the robots: a name tag over the nearest one, a small chat box, and answers about Rishabh in that robot's own voice
 import * as THREE from 'three';
 import { personas } from './personas.js';
-import { answer, related, ready as quick, READY } from './facts.js'; import { projects } from './content.js';
+import { answer, related, ready as quick, critic, READY } from './facts.js'; import { projects } from './content.js';
 const ASK = Object.keys(READY), NAMES = projects.map(p => p.name).sort((a, b) => b.length - a.length), split = new RegExp(`(${NAMES.join('|')})`, 'g');
 export function makeTalk({ life, rover, cam, api, places, driveTo, open, touch, focusCity }) {
   const $ = s => document.querySelector(s), tag = $('#talk'), box = $('#chat'), log = box.querySelector('.log'), form = box.querySelector('form'), field = form.elements.q, send = form.querySelector('button'), ready = box.querySelector('.ready'), P = new THREE.Vector3();
@@ -15,7 +15,7 @@ export function makeTalk({ life, rover, cam, api, places, driveTo, open, touch, 
   const chips = () => { ready.replaceChildren(...ASK.filter(q => !past.some(p => p.q === q)).slice(0, 3).map(q => { const b = document.createElement('button'); b.type = 'button'; b.textContent = q; b.onclick = () => ask(q); return b; })); ready.hidden = !ready.childElementCount; };
   function links(q, a) { const ids = related(q, a); if (!ids.length) return; const r = document.createElement('div'); r.className = 'row go'; for (const id of ids) { const p = places.find(p => p.id === id); if (!p) continue; const b = document.createElement('button'); b.type = 'button'; b.textContent = id === 'contact' ? 'Write to Rishabh' : `Drive me to ${p.name}`; b.onclick = () => { close(false); id === 'contact' ? open(id) : driveTo(id); }; r.append(b); } log.append(r); log.scrollTop = log.scrollHeight; }
   async function ask(q) {
-    q = q.trim(); if (busy || q.length < 2 || !on) return; const w = on, mine = ++turnNo; busy = mine; field.value = ''; send.disabled = true; line('u', q); const wait = line('r wait', ''); w.chat = 1; let a; const at = quick(q);
+    q = q.trim(); if (busy || q.length < 2 || !on) return; const w = on, mine = ++turnNo; busy = mine; field.value = ''; send.disabled = true; line('u', q); const wait = line('r wait', ''); w.chat = 1; let a; const at = quick(q) || critic(q) && answer(q);
     try { if (at) { await new Promise(r => setTimeout(r, 420)); a = { text: `${w.who.lead} ${at}` }; } else a = await api('ask', { q, bot: w.no, past: past.slice(-3).map(p => ({ q: p.q, a: p.a })) }); if (!a.text) throw 0; } catch { a = { text: `${w.who.lead} ${answer(q)}` }; }
     if (busy === mine) { busy = 0; send.disabled = false; } if (on !== w) return; wait.remove(); const said = line('r', a.text); links(q, a.text); past.push({ q, a: a.text }); chips(); log.scrollTop = said.offsetTop - (touch ? 8 : 50); w.chat = 2; clearTimeout(w.hush); w.hush = setTimeout(() => { if (w.chat) w.chat = 1; }, Math.min(9000, 1500 + a.text.length * 45)); if (!touch) field.focus({ preventScroll: true });
   } let turnNo = 0;
