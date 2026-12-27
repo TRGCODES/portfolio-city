@@ -19,12 +19,13 @@ My portfolio as a robotics city built on a giant circuit board. Drive GESTRO, my
 | Board scope | Plots your real speed and steering while you drive |
 | Robot arm by the plaza | Two-joint inverse kinematics, tracking the rover |
 | Hand driving | MediaPipe hand landmarks turned into throttle and steering. Video never leaves the browser |
+| Robots that answer | Ask any of the 57 working robots about me. One plain answer is found in a fact sheet built from `src/content.js`, then the robot retells it in its own voice; a retelling that changes a number or a name is thrown away. Runs on Cloudflare Workers AI, with plain answers as a backup |
 | You against the Random Forest | 25 small trees trained in the browser when the panel opens |
 | Dodge the collision | Gradient ascent to a safe miss distance, then descent to save fuel |
 
 ## Controls
 
-Click the road, a building or the map and the rover drives there. Or use W A S D: 1, 2 and 3 set the speed, Shift boosts, Space drifts, J jumps, C turns you into a robot that can dance (1 to 8), E opens a building, Q sends a pulse, H shows just the city, R goes back to the start. Drag to look around.
+Click the road, a building or the map and the rover drives there. Or use W A S D: 1, 2 and 3 set the speed, Shift boosts, Space drifts, J jumps, C turns you into a robot that can dance (1 to 8), E opens a building, T talks to the robot beside you, Q sends a pulse, H shows just the city, R goes back to the start. Drag to look around.
 
 By hand: palm forward, back of the hand to reverse, fingers for speed, tilt to steer, fist to stop.
 

@@ -1,3 +1,5 @@
+import { rules, voice, faithful, kind, answer } from '../src/facts.js';
+import { personas } from '../src/personas.js';
 // API for the portfolio city. Static files are served by Cloudflare's asset host.
 const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 const TOP = 'SELECT tag, MIN(ms) ms FROM scores GROUP BY tag ORDER BY ms LIMIT 5';
@@ -11,7 +13,30 @@ const today = () => new Date(Date.now() + 198e5).toISOString().slice(0, 10); // 
 async function who(req) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(today() + (req.headers.get('cf-connecting-ip') || 'local'))); return [...new Uint8Array(b)].slice(0, 12).map(x => x.toString(16).padStart(2, '0')).join(''); }
 async function limited(env, req, kind, max, person) { const id = kind + ':' + (person || await who(req)), hr = Math.floor(Date.now() / 36e5); const r = await env.DB.prepare('INSERT INTO hits(id,hour,n) VALUES(?1,?2,1) ON CONFLICT(id,hour) DO UPDATE SET n=n+1 RETURNING n').bind(id, hr).first(); return r.n > max; }
 async function body(req) { if (+(req.headers.get('content-length') || 0) > 12000) return null; const t = await req.text(); if (t.length > 12000) return null; try { const o = JSON.parse(t); return o && typeof o === 'object' ? o : null; } catch { return null; } }
+// ---------- the robots' answers ----------
+// Step 1 finds one plain answer from the fact sheet, the same for every robot. Step 2 lets the robot retell it. Nothing a visitor writes is stored or logged:
+// answers to first questions stay in memory for an hour, so common ones are quick and cost nothing
+const MODEL = '@cf/google/gemma-4-26b-a4b-it', ASKS_A_DAY = 330, kept = new Map(); // the free share is 10,000 units a day and one question uses about 25
+const recall = k => { const e = kept.get(k); return e && Date.now() - e[1] < 36e5 ? e[0] : null; }, keep = (k, v) => { if (kept.size > 400) kept.delete(kept.keys().next().value); kept.set(k, [v, Date.now()]); return v; };
+const tidy = s => String(s || '').replace(/<think>[\s\S]*?<\/think>/g, '').replace(/(^|\s)\*[a-z ,.]{1,24}\*/gi, '$1').replace(/\*\*|`|^#+ /gm, '').replace(/https?:\/\/\S+/g, '').replace(/\s+/g, ' ').trim();
+async function think(env, messages, temperature) {
+  let t; const late = new Promise((_, no) => { t = setTimeout(() => no(new Error('slow')), 7000); });
+  try { const r = await Promise.race([env.AI.run(MODEL, { messages, temperature, max_tokens: 190, chat_template_kwargs: { enable_thinking: false } }), late]), c = r.choices?.[0]; if (c?.finish_reason === 'length') throw new Error('cut off'); const s = tidy(c?.message?.content ?? r.response); if (!s || s.length > 700 || /\d{7,}/.test(s.replace(/[\s-]/g, ''))) throw new Error('unusable'); return s; } finally { clearTimeout(t); }
+}
+async function budget(env) { const end = Math.floor(Date.now() / 864e5 + 1) * 24 + 2, r = await env.DB.prepare("INSERT INTO hits(id,hour,n) VALUES('ask-all',?1,1) ON CONFLICT(id,hour) DO UPDATE SET n=n+1 RETURNING n").bind(end).first(); return r.n <= ASKS_A_DAY; }
 const api = {
+  async 'POST /api/ask'(req, env) {
+    const b = await body(req), q = String(b?.q || '').replace(/\s+/g, ' ').trim().slice(0, 300), bot = personas[b?.bot]; if (q.length < 2 || !Number.isInteger(b.bot) || !bot) return json({ error: 'Type a question first.' }, 400);
+    const past = (Array.isArray(b.past) ? b.past : []).slice(-3).flatMap(p => [{ role: 'user', content: String(p?.q || '').slice(0, 300) }, { role: 'assistant', content: String(p?.a || '').slice(0, 500) }]).filter(m => m.content), key = past.length ? '' : q.toLowerCase().replace(/[^\p{L}\p{N}+#]+/gu, ' ').trim();
+    const simple = () => { const a = answer(q); return json({ plain: a, text: `${bot.lead} ${a}`, ai: false }); };
+    let plain = key && recall(key), text = plain && recall(b.bot + '|' + key);
+    try {
+      if (!text) { if (!env.AI || await limited(env, req, 'ask', 30) || !await budget(env)) return simple(); }
+      if (!plain) { plain = await think(env, [{ role: 'system', content: rules }, ...past, { role: 'user', content: q }], 0); if (!kind(plain)) throw new Error('unkind'); if (key) keep(key, plain); }
+    } catch (e) { console.warn(JSON.stringify({ event: 'ask_plain', error: String(e).slice(0, 200) })); return simple(); }
+    if (!text) { try { text = await think(env, [{ role: 'system', content: voice(bot) }, { role: 'user', content: 'ANSWER: ' + plain }], .8); if (!faithful(plain, text)) text = ''; } catch (e) { console.warn(JSON.stringify({ event: 'ask_voice', error: String(e).slice(0, 200) })); } if (text && key) keep(b.bot + '|' + key, text); }
+    return json({ plain, text: text || `${bot.lead} ${plain}`, ai: true });
+  },
   async 'GET /api/city'(req, env) { if (memo && Date.now() - memoAt < 5000) return json(memo); const [l, r, s, v] = await env.DB.batch([env.DB.prepare('SELECT id,label,url FROM links ORDER BY pos'), env.DB.prepare('SELECT color,hello FROM robots ORDER BY id DESC LIMIT 60'), env.DB.prepare(TOP), env.DB.prepare("SELECT n FROM counts WHERE id='visits'")]); memo = { links: l.results, robots: r.results, scores: s.results, visits: v.results[0]?.n || 0 }; memoAt = Date.now(); return json(memo); },
   // One visit per browser, page and hour. A browser is known only by a random ID it made itself, stored here scrambled.
   // Without an ID (storage switched off) the scrambled address stands in for the day. The address also caps how fast one connection can add visits

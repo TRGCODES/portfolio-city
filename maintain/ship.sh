@@ -2,7 +2,7 @@
 # bash maintain/ship.sh "What changed": builds, pushes the source to main and the built site to the `site` branch, prints the commit to release
 set -e; cd "$(dirname "$0")/.."; ROOT=$PWD; OUT=$(mktemp -d); npm run build >/dev/null; npm test >/dev/null
 export GIT_AUTHOR_NAME="Rishabh Gotawat" GIT_AUTHOR_EMAIL="108739012+TRGCODES@users.noreply.github.com"; export GIT_COMMITTER_NAME="$GIT_AUTHOR_NAME" GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EMAIL"
-git add -A; git commit -qm "$1" || true; git push -q origin HEAD:main; git fetch -q origin site; git worktree add -qf --detach "$OUT" origin/site; cd "$OUT"; git rm -rq .; cp -r "$ROOT/dist/." .; cp "$ROOT/worker/index.js" _worker_source.txt
+git add -A; git commit -qm "$1" || true; git push -q origin HEAD:main; git fetch -q origin site; git worktree add -qf --detach "$OUT" origin/site; cd "$OUT"; git rm -rq .; cp -r "$ROOT/dist/." .; "$ROOT/node_modules/.bin/esbuild" "$ROOT/worker/index.js" --bundle --format=esm --charset=utf8 --log-level=error --outfile=_worker_source.txt
 python3 - <<'P'
 import hashlib, os, json
 m = {}
