@@ -1,4 +1,4 @@
-// ../../home/claude/portfolio-city/src/content.js
+// ../../home/claude/city/src/content.js
 var me = {
   name: "Rishabh Gotawat",
   handle: "TRG",
@@ -166,7 +166,7 @@ var goals = {
   anthropic: { sub: "A company I want to work for", what: "Anthropic is an AI safety and research company. It makes the Claude models.", fit: ["net", "orbit"], why: "The work that points this way: models that have to be right when it matters, with honest test scores." }
 };
 
-// ../../home/claude/portfolio-city/src/facts.js
+// ../../home/claude/city/src/facts.js
 var S = (s) => s.replace(/\bI am\b/g, "he is").replace(/\bI'm\b/g, "he is").replace(/\bI like\b/g, "he likes").replace(/\bI (have|do)\b/g, (_, v) => "he " + (v === "have" ? "has" : "does")).replace(/\bI\b/g, "he").replace(/\bmy\b/g, "his").replace(/\bMy\b/g, "His").replace(/(^|[.:] )he\b/g, "$1He");
 var name = me.name.split(" ")[0];
 var facts = [
@@ -250,7 +250,7 @@ function answer(q) {
   return bi < 0 ? unknown : docs[bi][1];
 }
 
-// ../../home/claude/portfolio-city/src/personas.js
+// ../../home/claude/city/src/personas.js
 var LIST = `
 Marigold|a warm host at the feedback corner who thanks people and loves good manners|Welcome, welcome! Ask me anything about Rishabh.|So kind of you to ask.
 Tabby|a fast typist who talks in crisp short bursts, like status messages|Typing. Listening. Go ahead.|Query received. Result:
@@ -314,7 +314,7 @@ var personas = LIST.trim().split("\n").map((l) => {
   return { name: name2, style, hi, lead };
 });
 
-// ../../home/claude/portfolio-city/worker/index.js
+// ../../home/claude/city/worker/index.js
 var json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 var TOP = "SELECT tag, MIN(ms) ms FROM scores GROUP BY tag ORDER BY ms LIMIT 5";
 var memo;
