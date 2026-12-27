@@ -35,7 +35,7 @@ export const kind = s => !BAD.test(s.replace(/['’]/g, "'")) && !s.split(/(?<=[
 // A retelling is used only if it has the same numbers, project names and tools as the plain answer, and did not lose a "no"
 export function faithful(plain, told) {
   const nums = s => [...new Set(s.replace(/(\d),(?=\d{3})/g, '$1').match(/\d+(?:\.\d+)?/g) || [])].sort().join(), team = s => (s.toLowerCase().match(/(?:team|group|crew) of (\w+)/) || [])[1], no = s => /\b(no|not|never|nor|neither|cannot|none|negative|unknown|without)\b|n['’]t\b/i.test(s);
-  const has = (s, x) => ` ${s.toLowerCase().replace(/[^a-z0-9+#.-]+/g, ' ').replace(/\. /g, ' ')} `.includes(` ${x.toLowerCase()} `), names = [...projects.map(p => p.name), ...tools, 'NVIDIA', 'Anthropic', 'IUCEE', 'Kaggle', 'Oracle'].filter(x => !/^(Git|React|Arduino)$/.test(x));
+  const has = (s, x) => ` ${s.toLowerCase().replace(/[^a-z0-9+#.-]+/g, ' ').replace(/\.(?=\s|$)/g, ' ')} `.includes(` ${x.toLowerCase()} `), names = [...projects.map(p => p.name), ...tools, 'NVIDIA', 'Anthropic', 'IUCEE', 'Kaggle', 'Oracle'].filter(x => !/^(Git|React|Arduino)$/.test(x));
   return !!told && kind(told) && nums(plain) === nums(told) && (!team(plain) || team(plain) === team(told) || !team(told) && has(told, team(plain))) && (!no(plain) || no(told)) && names.every(x => has(plain, x) === has(told, x));
 }
 // The plain answer, picked by matching words. Used when the AI is out of its free daily share or cannot be reached

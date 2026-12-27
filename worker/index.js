@@ -20,7 +20,7 @@ const MODEL = '@cf/google/gemma-4-26b-a4b-it', ASKS_A_DAY = 330, kept = new Map(
 const recall = k => { const e = kept.get(k); return e && Date.now() - e[1] < 36e5 ? e[0] : null; }, keep = (k, v) => { if (kept.size > 400) kept.delete(kept.keys().next().value); kept.set(k, [v, Date.now()]); return v; };
 const tidy = s => String(s || '').replace(/<think>[\s\S]*?<\/think>/g, '').replace(/(^|\s)\*[a-z ,.]{1,24}\*/gi, '$1').replace(/\*\*|`|^#+ /gm, '').replace(/https?:\/\/\S+/g, '').replace(/\s+/g, ' ').trim();
 async function think(env, messages, temperature) {
-  let t; const late = new Promise((_, no) => { t = setTimeout(() => no(new Error('slow')), 7000); });
+  let t; const late = new Promise((_, no) => { t = setTimeout(() => no(new Error('slow')), 12000); });
   try { const r = await Promise.race([env.AI.run(MODEL, { messages, temperature, max_tokens: 190, chat_template_kwargs: { enable_thinking: false } }), late]), c = r.choices?.[0]; if (c?.finish_reason === 'length') throw new Error('cut off'); const s = tidy(c?.message?.content ?? r.response); if (!s || s.length > 700 || /\d{7,}/.test(s.replace(/[\s-]/g, ''))) throw new Error('unusable'); return s; } finally { clearTimeout(t); }
 }
 async function budget(env) { const end = Math.floor(Date.now() / 864e5 + 1) * 24 + 2, r = await env.DB.prepare("INSERT INTO hits(id,hour,n) VALUES('ask-all',?1,1) ON CONFLICT(id,hour) DO UPDATE SET n=n+1 RETURNING n").bind(end).first(); return r.n <= ASKS_A_DAY; }
