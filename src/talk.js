@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { personas } from './personas.js';
 import { answer, related, ready as quick, critic, READY } from './facts.js'; import { projects } from './content.js';
 const ASK = Object.keys(READY), NAMES = projects.map(p => p.name).sort((a, b) => b.length - a.length), split = new RegExp(`(${NAMES.join('|')})`, 'g');
-export function makeTalk({ life, rover, cam, api, places, driveTo, open, touch, focusCity }) {
+export function makeTalk({ life, rover, cam, api, places, driveTo, open, touch, did, focusCity }) {
   const $ = s => document.querySelector(s), tag = $('#talk'), box = $('#chat'), log = box.querySelector('.log'), form = box.querySelector('form'), field = form.elements.q, send = form.querySelector('button'), ready = box.querySelector('.ready'), P = new THREE.Vector3();
   life.workers.forEach((w, i) => { w.who = personas[i % personas.length]; w.no = i % personas.length; });
   let on = null, tagged = null, from = null, past = [], busy = 0, turnFor = 0; const chats = new Map(); // what was said stays only on this page, per robot
@@ -22,7 +22,7 @@ export function makeTalk({ life, rover, cam, api, places, driveTo, open, touch, 
     if (busy === mine) { busy = 0; send.disabled = false; } if (on !== w) return; wait.remove(); const said = line('r', a.text); links(q, a.text); past.push({ q, a: a.text }); chips(); log.scrollTop = said.offsetTop - (touch ? 8 : 50); w.chat = 2; clearTimeout(w.hush); w.hush = setTimeout(() => { if (w.chat) w.chat = 1; }, Math.min(9000, 1500 + a.text.length * 45)); if (!touch) field.focus({ preventScroll: true });
   } let turnNo = 0;
   function start(w) {
-    if (!w) return; if (on) close(false); on = w; from = { x: rover.x, z: rover.z }; w.chat = 2; w.hush = setTimeout(() => { if (w.chat === 2) w.chat = 1; }, 2500); turnFor = 1.4; busy = 0; send.disabled = false; tag.hidden = true;
+    if (!w) return; did('robot'); if (on) close(false); on = w; from = { x: rover.x, z: rover.z }; w.chat = 2; w.hush = setTimeout(() => { if (w.chat === 2) w.chat = 1; }, 2500); turnFor = 1.4; busy = 0; send.disabled = false; tag.hidden = true;
     const old = chats.get(w); past = old?.past || []; box.querySelector('h2').textContent = w.who.name; box.style.setProperty('--bot', hex(w)); box.setAttribute('aria-label', `Chat with ${w.who.name}, a robot`); log.replaceChildren(...(old?.nodes || [])); if (!old) line('r', w.who.hi); log.querySelectorAll('.wait').forEach(n => n.remove()); chips(); box.hidden = false; document.body.classList.add('chatting'); log.scrollTop = log.scrollHeight; field.placeholder = 'Ask about Rishabh'; (touch ? box : field).focus({ preventScroll: true });
   }
   function close(back = true) { if (!on) return false; chats.set(on, { past, nodes: [...log.childNodes] }); clearTimeout(on.hush); on.chat = 0; on = null; box.hidden = true; document.body.classList.remove('chatting'); if (back) focusCity(); return true; }

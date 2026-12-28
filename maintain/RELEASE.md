@@ -14,3 +14,5 @@ The site is a Cloudflare Worker called `rishabh` with static assets and the D1 d
 8. The same command also updates the copy at `https://trgcodes.github.io`, which is the address on LinkedIn (LinkedIn cannot open workers.dev). It needs a clone of `TRGCODES/trgcodes.github.io` with push access in the folder beside this one. After a few minutes check that the copy opens, drives and shows the leaderboard, which comes from this Worker. Never rename or delete that repository.
 
 3D models: `node places.mjs` in `scripts/`, then `python3 export.py` in `blender/`.
+
+Visits: open `/me` once in any browser used for checking the live site, and in each of the owner's browsers, so it is not counted. Browsers driven by Playwright are skipped by themselves.

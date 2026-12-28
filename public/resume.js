@@ -1,4 +1,6 @@
-document.getElementById('p').onclick=()=>print();
+document.getElementById('p').onclick=()=>{print();printed();};let printed=()=>{};
 // Count the visit with this browser's random ID (see worker/index.js). The owner's own devices and test browsers are left out
 { let mine, id = '', h = ''; try { mine = localStorage.getItem('mine'); id = localStorage.getItem('visitor') || ''; if (!mine && !/^[0-9a-f]{32}$/.test(id)) { id = [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, '0')).join(''); localStorage.setItem('visitor', id); } } catch { id = ''; } try { h = new URL(document.referrer).hostname; } catch { }
-  if (!mine && !navigator.webdriver) fetch((location.hostname.endsWith('.github.io') ? 'https://rishabh.trgcodes.workers.dev' : '') + '/api/visit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ page: 'resume', id, from: h === location.hostname ? '' : h }) }).catch(() => { }); }
+  const API = (location.hostname.endsWith('.github.io') ? 'https://rishabh.trgcodes.workers.dev' : '') + '/api/';
+  if (!mine && !navigator.webdriver) { const seen = fetch(API + 'visit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ page: 'resume', id, from: h === location.hostname ? '' : h }) }).catch(() => { });
+    const did = k => seen.then(() => fetch(API + 'did', { method: 'POST', keepalive: true, headers: { 'content-type': 'text/plain' }, body: JSON.stringify({ id, did: [k] }) })).catch(() => { }); printed = () => did('print'); document.addEventListener('click', e => { if (e.target.closest('a[href^="https"]')) did('link'); }); } }

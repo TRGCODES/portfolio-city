@@ -76,4 +76,11 @@ go('w',['w']);go('s',['s']);go('w a',['w','a']);go('w d',['w','d']);go('s a',['s
         g = page(w, 900, hold=False, path='/resume'); g.wait_for_timeout(500); a = g.evaluate("async()=>{const i=[...document.images];i.forEach(x=>x.loading='eager');await Promise.all(i.map(x=>x.decode().catch(()=>0)));return [document.documentElement.scrollWidth,i.filter(x=>!x.naturalWidth).length]}"); ok(f'resume at {w}: fits, pictures load', a[0] <= w and not a[1] and not g.errs, (a, g.errs[:2]))
         if w == 1280: n = g.pdf(prefer_css_page_size=True, print_background=True); import re; n = len(re.findall(rb'/Type\s*/Page[^s]', n)); ok('resume prints on two pages', n == 2, n)
         g.close()
+    # ---------- visit counting ----------
+    for mine in (False, True):
+        x = b.new_context(viewport={'width': 1000, 'height': 640}, bypass_csp=True); g = x.new_page(); g.set_default_timeout(280000); sent = []
+        g.add_init_script("window.__hold=1;Object.defineProperty(navigator,'webdriver',{get:()=>false});" + ("localStorage.setItem('mine','1')" if mine else ''))
+        g.route('**/api/visit', lambda r: (sent.append('visit'), r.fulfill(json={'ok': True}))); g.route('**/api/did', lambda r: (sent.extend(json.loads(r.request.post_data)['did']), r.fulfill(json={'ok': True})))
+        g.goto(URL); g.wait_for_function('window.__city&&!document.querySelector("#start").disabled'); g.click('#start'); g.evaluate('()=>{' + RUN + 'c.open("arrow");close();r.render=()=>{};key("w",1);run(4);up();r.render=o}'); g.wait_for_timeout(5000)
+        ok('owner devices are not counted' if mine else 'a visitor and what they use are counted', not sent if mine else set(sent) >= {'visit', 'enter', 'open:arrow', 'drive'}, sent); x.close()
 print('\nALL CHECKS PASSED' if not fails else '\nFAILED: ' + '; '.join(fails)); print('Look at', OUT, 'for day.jpg, night.jpg and ui-*.png'); sys.exit(bool(fails))

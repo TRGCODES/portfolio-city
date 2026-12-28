@@ -10,4 +10,5 @@ INSERT OR IGNORE INTO links VALUES('linkedin','LinkedIn','https://www.linkedin.c
 CREATE TABLE IF NOT EXISTS feedback(id INTEGER PRIMARY KEY, name TEXT, text TEXT NOT NULL, at INTEGER NOT NULL, rating INTEGER, liked TEXT, handled TEXT, outcome TEXT);
 -- INSERT INTO settings VALUES('mailkey','your Web3Forms access key'); -- emails a copy of each message
 CREATE TABLE IF NOT EXISTS visits(day TEXT NOT NULL, page TEXT NOT NULL, src TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY(day,page,src)); -- totals per day; page 'people' counts different visitors
-CREATE TABLE IF NOT EXISTS browsers(id TEXT PRIMARY KEY, first TEXT NOT NULL, last TEXT NOT NULL, days INTEGER NOT NULL); -- one row per visiting browser: scrambled random ID, first and last day, days visited
+CREATE TABLE IF NOT EXISTS browsers(id TEXT PRIMARY KEY, first TEXT NOT NULL, last TEXT NOT NULL, days INTEGER NOT NULL, own INTEGER NOT NULL DEFAULT 0); -- one row per visiting browser: scrambled random ID, first and last day, days visited; own=1 is the owner's, left out of every count
+CREATE TABLE IF NOT EXISTS did(day TEXT NOT NULL, id TEXT NOT NULL, what TEXT NOT NULL, PRIMARY KEY(day,id,what)); -- what each browser used that day, kept 90 days

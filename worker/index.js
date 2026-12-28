@@ -1,5 +1,6 @@
 import { rules, voice, checked, answer, ready, critic } from '../src/facts.js';
 import { personas } from '../src/personas.js';
+import { places } from '../src/content.js';
 // API for the portfolio city. Static files are served by Cloudflare's asset host.
 const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 const TOP = 'SELECT tag, MIN(ms) ms FROM scores GROUP BY tag ORDER BY ms LIMIT 5';
@@ -23,6 +24,9 @@ async function think(env, messages) {
   try { const r = await Promise.race([env.AI.run(MODEL, { messages, temperature: .3, max_tokens: 420, reasoning_effort: 'low' }), late]), c = r.choices?.[0]; if (c?.finish_reason === 'length') throw new Error('cut off'); const s = checked(c?.message?.content ?? r.response); if (!s) throw new Error('unusable'); return s; } finally { clearTimeout(t); }
 }
 async function budget(env) { const end = Math.floor(Date.now() / 864e5 + 1) * 24 + 2, r = await env.DB.prepare("INSERT INTO hits(id,hour,n) VALUES('ask-all',?1,1) ON CONFLICT(id,hour) DO UPDATE SET n=n+1 RETURNING n").bind(end).first(); return r.n <= ASKS_A_DAY; }
+// A browser's own random ID is only ever stored scrambled. DID lists the only things that can be noted about a visit
+const scramble = async id => /^[0-9a-f]{32}$/.test(id) ? [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('visitor' + id)))].slice(0, 16).map(x => x.toString(16).padStart(2, '0')).join('') : '';
+const DID = new Set(['enter', 'drive', 'tour', 'hand', 'robot', 'chat', 'trick', 'cell', 'challenge', 'rescue', 'park', 'contact', 'feedback', 'link', 'print', ...places.map(p => 'open:' + p.id)]);
 const api = {
   async 'POST /api/ask'(req, env) {
     const b = await body(req), q = String(b?.q || '').replace(/\s+/g, ' ').trim().slice(0, 300), bot = personas[b?.bot]; if (q.length < 2 || !Number.isInteger(b.bot) || !bot) return json({ error: 'Type a question first.' }, 400);
@@ -39,7 +43,7 @@ const api = {
   async 'POST /api/visit'(req, env) {
     const b = await body(req) || {}, page = b.page === 'resume' ? 'resume' : 'city', h = String(b.from || '').toLowerCase().slice(0, 100), is = d => h === d || h.endsWith('.' + d);
     const src = !h ? 'direct' : is('linkedin.com') || is('lnkd.in') || h === 'com.linkedin.android' ? 'linkedin' : is('github.com') ? 'github' : is('instagram.com') ? 'instagram' : /(^|\.)(google|bing|duckduckgo)\./.test(h) ? 'search' : 'other';
-    const id = /^[0-9a-f]{32}$/.test(b.id) ? [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('visitor' + b.id)))].slice(0, 16).map(x => x.toString(16).padStart(2, '0')).join('') : '';
+    const id = await scramble(b.id); if (id && (await env.DB.prepare('SELECT own FROM browsers WHERE id=?1').bind(id).first())?.own) return json({ ok: true });
     if (await limited(env, req, 'visit-' + page, 1, id) || await limited(env, req, 'visits', 60)) return json({ ok: true });
     const day = today(), end = Math.floor((Date.parse(day) + 864e5 - 198e5) / 36e5) + 2, add = env.DB.prepare('INSERT INTO visits(day,page,src,n) VALUES(?1,?2,?3,1) ON CONFLICT(day,page,src) DO UPDATE SET n=n+1');
     let kind = ''; // set only on this person's first visit of the day
@@ -47,13 +51,25 @@ const api = {
     else if ((await env.DB.prepare('INSERT OR IGNORE INTO hits(id,hour,n) VALUES(?1,?2,1)').bind('day:' + await who(req), end).run()).meta.changes) kind = 'noid';
     const q = [add.bind(day, page, src)]; if (kind) q.push(add.bind(day, 'people', kind)); if (page === 'city') q.push(env.DB.prepare("INSERT INTO counts(id,n) VALUES('visits',1) ON CONFLICT(id) DO UPDATE SET n=n+1")); await env.DB.batch(q); return json({ ok: true });
   },
+  // What people use: each thing at most once per browser and day, only for browsers already counted, and never for the owner's
+  async 'POST /api/did'(req, env) {
+    const b = await body(req), id = await scramble(b?.id), L = [...new Set(Array.isArray(b?.did) ? b.did : [])].filter(k => DID.has(k)); if (!id || !L.length || await limited(env, req, 'did', 120, id)) return json({ ok: true });
+    const add = env.DB.prepare('INSERT OR IGNORE INTO did(day,id,what) SELECT ?1,id,?3 FROM browsers WHERE id=?2 AND own=0'), day = today(); await env.DB.batch(L.map(k => add.bind(day, id, k))); return json({ ok: true });
+  },
+  // The page /me calls this so the owner's own browser stops counting. It also takes back what can be taken back
+  async 'POST /api/mine'(req, env) {
+    const id = await scramble((await body(req))?.id); if (!id || await limited(env, req, 'mine', 10)) return json({ error: 'Try again in an hour.' }, 429);
+    const old = await env.DB.prepare('SELECT first,last,days,own FROM browsers WHERE id=?1').bind(id).first(), less = env.DB.prepare("UPDATE visits SET n=MAX(n-1,0) WHERE day=?1 AND page='people' AND src=?2"), day = today();
+    const q = [env.DB.prepare('INSERT INTO browsers(id,first,last,days,own) VALUES(?1,?2,?2,0,1) ON CONFLICT(id) DO UPDATE SET own=1').bind(id, day), env.DB.prepare('DELETE FROM did WHERE id=?1').bind(id)];
+    if (old && !old.own) { q.push(less.bind(old.first, 'new')); if (old.days > 1) q.push(less.bind(old.last, 'back')); } await env.DB.batch(q); return json({ ok: true });
+  },
   // Only for the owner: needs the key kept in the database
   async 'GET /api/stats'(req, env) {
     if (await limited(env, req, 'stats', 120)) return json({ error: 'Too many tries. Wait an hour.' }, 429);
     const k = (await env.DB.prepare("SELECT value FROM settings WHERE id='statskey'").first())?.value, h = async v => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v))), [a, b] = await Promise.all([h(k || crypto.randomUUID()), h(req.headers.get('x-key') || '')]);
     let d = 0; for (let i = 0; i < 32; i++) d |= a[i] ^ b[i]; if (d) return json({ error: 'This page is private. Open it with your own link.' }, 403);
-    const [v, p] = await env.DB.batch([env.DB.prepare('SELECT day,page,src,n FROM visits ORDER BY day'), env.DB.prepare('SELECT COUNT(*) total, COALESCE(SUM(days>1),0) back, COALESCE(SUM(days),0) days FROM browsers')]);
-    return json({ today: today(), rows: v.results, people: p.results[0] });
+    const month = new Date(Date.parse(today()) - 30 * 864e5).toISOString().slice(0, 10), [v, p, w, act] = await env.DB.batch([env.DB.prepare('SELECT day,page,src,n FROM visits ORDER BY day'), env.DB.prepare('SELECT COUNT(*) total, COALESCE(SUM(days>1),0) back, COALESCE(SUM(days),0) days FROM browsers WHERE own=0'), env.DB.prepare('SELECT what,COUNT(DISTINCT id) n FROM did WHERE day>?1 GROUP BY what').bind(month), env.DB.prepare("SELECT COUNT(DISTINCT id) n FROM did WHERE day>?1 AND what<>'enter'").bind(month)]);
+    return json({ today: today(), rows: v.results, people: p.results[0], did: w.results, active: act.results[0].n });
   },
   async 'POST /api/phone'(req, env) { if (await limited(env, req, 'phone', 5)) return json({ error: 'Too many requests. Try again in an hour.' }, 429); const r = await env.DB.prepare("SELECT value FROM settings WHERE id='phone'").first(); return r ? json({ phone: r.value }) : json({ error: 'No number is listed right now.' }, 404); },
   async 'POST /api/robots'(req, env) { const b = await body(req), c = b?.color, h = b?.hello; if (!Number.isInteger(c) || !Number.isInteger(h) || c < 0 || h < 0 || c >= COLORS || h >= HELLOS) return json({ error: 'Pick a colour and a greeting.' }, 400); if (await limited(env, req, 'robot', 3)) return json({ error: 'You have parked enough robots for now.' }, 429); await env.DB.prepare('INSERT INTO robots(color,hello,at) VALUES(?1,?2,?3)').bind(c, h, Date.now()).run(); memoAt = 0; return json({ ok: true }); },
@@ -77,5 +93,5 @@ export default {
     if (req.method === 'OPTIONS') return o === MIRROR ? new Response(null, { status: 204, headers: { 'access-control-allow-origin': MIRROR, 'access-control-allow-methods': 'GET, POST', 'access-control-allow-headers': 'content-type, x-key', 'access-control-max-age': '86400', vary: 'Origin' } }) : new Response(null, { status: 403 });
     const r = await route(req, env, ctx, u, o); return o === MIRROR ? cors(r) : r;
   },
-  async scheduled(e, env) { await env.DB.batch([env.DB.prepare('DELETE FROM hits WHERE hour < ?1').bind(Math.floor(Date.now() / 36e5) - 2)]); },
+  async scheduled(e, env) { await env.DB.batch([env.DB.prepare('DELETE FROM hits WHERE hour < ?1').bind(Math.floor(Date.now() / 36e5) - 2), env.DB.prepare('DELETE FROM did WHERE day<?1').bind(new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10))]); },
 };
