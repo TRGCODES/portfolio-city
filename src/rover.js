@@ -2,12 +2,13 @@ import * as THREE from 'three';
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { box, cyl, add, live, damp, clamp } from './kit.js';
 import { solids, onRoad } from './world.js';
+import { flakePaint } from './gfx.js';
 import { surface, inWorld, LOOP, PADS, RING } from './stunts.js';
 const K = .0295, M = (o) => new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, ...o });
 // GESTRO v1.2: the same parts that go to the 3D printer, black shell and red visor
 export async function makeRover() {
   const g = new THREE.Group(), rig = new THREE.Group(), inner = new THREE.Group(), body = live(new THREE.Group()); rig.position.y = .9; inner.position.y = -.9; rig.add(inner); g.add(rig); inner.add(body);
-  const lampM = M({ color: '#e02c2c', emissive: '#ff1e12', emissiveIntensity: .35, roughness: .35 }), skin = { shell: M({ color: '#262a31', roughness: .42 }), base: M({ color: '#1b1e23', roughness: .6 }), visor: lampM, laser: M({ color: '#3b4a8c', roughness: .5 }), wheelL: M({ color: '#d9d4c4', roughness: .7 }), wheelR: M({ color: '#d9d4c4', roughness: .7 }) }, wheels = [], models = [];
+  const lampM = M({ color: '#e02c2c', emissive: '#ff1e12', emissiveIntensity: .35, roughness: .35 }), skin = { shell: M({ color: '#141926', roughness: .24, metalness: .5 }), base: M({ color: '#1b1e23', roughness: .6 }), visor: lampM, laser: M({ color: '#3b4a8c', roughness: .5 }), wheelL: M({ color: '#d9d4c4', roughness: .7 }), wheelR: M({ color: '#d9d4c4', roughness: .7 }) }, wheels = [], models = [];
   try {
     const b = await (await fetch('/gestro.bin')).arrayBuffer(), n = new DataView(b).getUint32(0, true), parts = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), base = 4 + n;
     for (const q of parts) { const v = new Int16Array(b, base + q.off, q.v * 3), ix = new Uint16Array(b, base + q.off + q.v * 6, q.i), w = q.name.startsWith('wheel'), cx = w ? (q.name === 'wheelL' ? -37 : 37) : 0, cz = w ? 16 : 0, p = new Float32Array(q.v * 3);
@@ -23,6 +24,7 @@ export async function makeRover() {
   // ---------- physics ----------
   // Forces run at a fixed 120 steps a second. v is speed along the nose, s is sideways slip, y and vy are height; flips and spins are free rotations while airborne
   g.scale.setScalar(.7); const st = { R: 1.24, parts: models, bot: false, back: false, way: 0, shown: 0, turnTo: null, g, rig: inner, glowM, hand: null, x: 0, z: 50, y: 0, vy: 0, h: 0, v: 0, s: 0, yaw: 0, gy: 0, odo: 0, bump: 0, spot, lampM, air: false, airT: 0, pitch: 0, spin: 0, pr: 0, sr: 0, fuel: 1, top: 11, empty: false, boosting: false, drift: 0, loop: null, ringHit: 0, events: [] }, GR = 22, H = 1 / 120, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)); let armT = true, armS = true, tilt = 0, roll = 0, slopeV = 0;
+  let rich; st.paint = q => { rich ||= flakePaint(); inner.traverse(o => { if (o.isMesh && (o.material === skin.shell || o.material === rich)) o.material = q > 1 ? rich : skin.shell; }); };
   st.setBot = on => { st.bot = on; st.R = on ? .62 : 1.24; inner.visible = !on; aim.visible = !on; st.s = 0; st.yaw = 0; st.turnTo = null; };
   const say = (type, d = {}) => st.events.push({ type, ...d }), toward = (v, want, up, down, dt) => v + clamp(want - v, -down * dt, up * dt);
   function hop(v) { if (st.air || st.loop) return; st.vy = Math.max(st.vy, 0) + v; take(); st.y += .02; } st.jump = () => { if (st.air) st.soon = .22; else hop(10.8); }; // pressed just before landing: jump again on touchdown

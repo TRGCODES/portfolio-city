@@ -76,6 +76,12 @@ go('w',['w']);go('s',['s']);go('w a',['w','a']);go('w d',['w','d']);go('s a',['s
         g = page(w, 900, hold=False, path='/resume'); g.wait_for_timeout(500); a = g.evaluate("async()=>{const i=[...document.images];i.forEach(x=>x.loading='eager');await Promise.all(i.map(x=>x.decode().catch(()=>0)));return [document.documentElement.scrollWidth,i.filter(x=>!x.naturalWidth).length]}"); ok(f'resume at {w}: fits, pictures load', a[0] <= w and not a[1] and not g.errs, (a, g.errs[:2]))
         if w == 1280: n = g.pdf(prefer_css_page_size=True, print_background=True); import re; n = len(re.findall(rb'/Type\s*/Page[^s]', n)); ok('resume prints on two pages', n == 2, n)
         g.close()
+    # ---------- light and film work: every picture level draws, switching while driving included ----------
+    x = b.new_context(viewport={'width': 800, 'height': 450}, bypass_csp=True); g = x.new_page(); g.set_default_timeout(280000); bad = []; g.on('pageerror', lambda e: bad.append(str(e)[:200])); g.on('console', lambda m: bad.append(m.text[:200]) if m.type in ('error', 'warning') and 'ReadPixels' not in m.text else 0)
+    g.add_init_script("window.__hold=1;if(!localStorage.getItem('gfx'))localStorage.setItem('gfx','ultra')"); g.goto(URL); g.wait_for_function('window.__city&&!document.querySelector("#start").disabled'); g.click('#start'); pics = []
+    for k in ('ultra', 'high', 'medium', 'low', 'high'):
+        for t in (.33, .58, .8): pics.append(g.evaluate("([k,t])=>{const c=__city,v=document.querySelector('#view');c.setLevel(k);c.tod=t;c.rover.v=12;for(let i=0;i<4;i++){c.tod=t;c.frame(1/60)}const q=document.createElement('canvas');q.width=80;q.height=45;const x=q.getContext('2d');x.drawImage(v,0,0,80,45);const d=x.getImageData(0,0,80,45).data;let s=0,h=0;for(let i=0;i<d.length;i+=4){const l=(d[i]+d[i+1]+d[i+2])/3;s+=l;h+=l>250}return [k,t,Math.round(s/3600),+(h/3600).toFixed(3)]}", [k, t]))
+    g.evaluate("__city.rich=false;__city.frame(1/60)"); ok('all picture levels draw by day, at dusk and at night, with no graphics errors', not bad and all(35 < q[2] < 190 and q[3] < .12 for q in pics), (pics, bad[:3])); ok('no card fallback was needed', not g.evaluate("localStorage.getItem('plain')")); x.close()
     # ---------- visit counting ----------
     for mine in (False, True):
         x = b.new_context(viewport={'width': 1000, 'height': 640}, bypass_csp=True); g = x.new_page(); g.set_default_timeout(280000); sent = []

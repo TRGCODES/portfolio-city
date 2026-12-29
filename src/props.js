@@ -19,7 +19,7 @@ export function makeProps(scene, geo, mat, matT, list, hitFx) {
     if (!inWorld(o.p.x, o.p.z, .3)) { o.v.x *= -.5; o.v.z *= -.5; o.p.addScaledVector(o.v, dt * 2); }
     if (o.v.lengthSq() < .03 && o.w.lengthSq() < .03) { if ((o.still += dt) > .6) { o.awake = false; o.v.set(0, 0, 0); o.w.set(0, 0, 0); } } else o.still = 0;
   }
-  return { list: P, tick(dt, rv) {
+  return { casters: Object.values(C).flatMap(c => [c.hi.m, c.lo?.m]).filter(Boolean), list: P, tick(dt, rv) {
     const S = Math.sin(rv.h), Co = Math.cos(rv.h), vx = S * rv.v + Co * rv.s, vz = S * rv.s - Co * rv.v, R = rv.R; let moved = 0;
     for (const o of P) {
       const dx = o.p.x - rv.x, dz = o.p.z - rv.z, d = Math.hypot(dx, dz), far = d > 60; if (d < R + o.K.r && Math.abs(o.p.y - rv.y - .6) < 1.3 && !rv.loop) { const nx = d > .01 ? dx / d : 1, nz = d > .01 ? dz / d : 0, rel = (vx - o.v.x) * nx + (vz - o.v.z) * nz; o.p.x = rv.x + nx * (R + o.K.r); o.p.z = rv.z + nz * (R + o.K.r); if (rel > 0) { const j = rel * 1.45 / (1 + o.K.m * .12); kick(o, nx * j, rel > 3 ? rel * .28 / o.K.m ** .4 : 0, nz * j); rv.v *= 1 - Math.min(.05, o.K.m * .02); if (rel > 5) hitFx(o, rel); } else if (!o.awake) o.awake = true; }
