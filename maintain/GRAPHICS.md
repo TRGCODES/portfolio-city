@@ -4,7 +4,7 @@ Levels: Low 0, Medium 1, High 2, Ultra 3 (`LEVELS` in `src/main.js`, value `q`).
 
 | Technique | Where | From level |
 |---|---|---|
-| Procedural modelling | coast, forests, robot boats: `nature.js`; circuit board: `pcb.js` | Low |
+| Procedural modelling and geometry | coast, forests, robot boats: `nature.js`; circuit board: `pcb.js` | Low |
 | Procedural textures | waves, trees, rock: `nature.js`; board: `world.js`; puddle map: `gfx.js` | Low |
 | GPU instancing | `Crowd` in `kit3d.js`, towers, parts | Low |
 | Emissive materials | windows, traces, screens: `kit3d.js` | Low |
@@ -18,6 +18,10 @@ Levels: Low 0, Medium 1, High 2, Ultra 3 (`LEVELS` in `src/main.js`, value `q`).
 | Bloom | `makeComp` in `main.js` | High |
 | Planar reflection | `makeMirror`, read by the puddles | High |
 | Parallax occlusion | `cut` in `liveBoard`: road joints, plates in the blue board | High |
+| PBR materials (normal, roughness, wear) | `pbr.js`, one texture array, read by `cityMaterial` | Medium close up, High everywhere |
+| Emissive map (rooms behind lit windows) | `pbr.js` `uRoom` | Low |
+| Rigged character | `figure` in `life.js`: joints, two-bone leg IK with planted feet, separate ankle; `makeSleeves` in `pbr.js` skins the rubber joints between two bones | Low |
+| Volumetric fog | `FilmPass` in `gfx.js`: cut by the sun's shadow map, lit by headlights at night; thickness by time of day in `main.js` | High |
 | Clearcoat flake paint | `flakePaint` | High |
 | Dynamic reflections | `makeProbe`: one cube face a frame, for the paint | High |
 | Volumetric smoke | `makeSteam`, places in `STEAM` | High |

@@ -82,6 +82,13 @@ go('w',['w']);go('s',['s']);go('w a',['w','a']);go('w d',['w','d']);go('s a',['s
     for k in ('ultra', 'high', 'medium', 'low', 'high'):
         for t in (.33, .58, .8): pics.append(g.evaluate("([k,t])=>{const c=__city,v=document.querySelector('#view');c.setLevel(k);c.tod=t;c.rover.v=12;for(let i=0;i<4;i++){c.tod=t;c.frame(1/60)}const q=document.createElement('canvas');q.width=80;q.height=45;const x=q.getContext('2d');x.drawImage(v,0,0,80,45);const d=x.getImageData(0,0,80,45).data;let s=0,h=0;for(let i=0;i<d.length;i+=4){const l=(d[i]+d[i+1]+d[i+2])/3;s+=l;h+=l>250}return [k,t,Math.round(s/3600),+(h/3600).toFixed(3)]}", [k, t]))
     g.evaluate("__city.rich=false;__city.frame(1/60)"); ok('all picture levels draw by day, at dusk and at night, with no graphics errors', not bad and all(35 < q[2] < 190 and q[3] < .12 for q in pics), (pics, bad[:3])); ok('no card fallback was needed', not g.evaluate("localStorage.getItem('plain')")); x.close()
+    # ---------- the rigged robot: a foot on the ground stays where it is ----------
+    x = b.new_context(viewport={'width': 640, 'height': 400}, bypass_csp=True); g = x.new_page(); g.set_default_timeout(280000); g.add_init_script("window.__hold=1;localStorage.setItem('gfx','medium')"); g.goto(URL); g.wait_for_function('window.__city&&!document.querySelector("#start").disabled'); g.click('#start')
+    for boost in (False, True):
+        q = g.evaluate("""bo=>{const c=__city,r=c.rover,R=c.renderer,o=R.render,v=document.querySelector('#view'),k=(q,d)=>v.dispatchEvent(new KeyboardEvent(d?'keydown':'keyup',{key:q,bubbles:true}));R.render=()=>{};if(!r.bot)r.setBot(true);r.x=0;r.z=40;r.h=0;k('w',1);if(bo)k('Shift',1);let was=null,slip=[],n=0;
+          for(let i=0;i<90;i++){c.frame(1/60);if(i<45)continue;const a=c.life.footM.flatMap(m=>{const q=[];for(let j=0;j<m.count;j++){const e=m.instanceMatrix.array,x=e[j*16+12],z=e[j*16+14];if(Math.hypot(x-r.x,z-r.z)<1.2)q.push([x,e[j*16+13],z,e[j*16+9]])}return q}).slice(0,2);if(was&&a.length===2&&was.length===2)for(const s of [0,1])if(a[s][1]<.135&&was[s][1]<.135&&Math.abs(a[s][3])<.02)slip.push(Math.hypot(a[s][0]-was[s][0],a[s][2]-was[s][2])*60);was=a}k('w',0);k('Shift',0);R.render=o;return [r.v,slip.length,Math.max(...slip)]}""", boost)
+        ok('planted feet do not slide, ' + ('running' if boost else 'walking'), q[0] > 4 and q[1] > 3 and q[2] < .4, q)
+    x.close()
     # ---------- visit counting ----------
     for mine in (False, True):
         x = b.new_context(viewport={'width': 1000, 'height': 640}, bypass_csp=True); g = x.new_page(); g.set_default_timeout(280000); sent = []
